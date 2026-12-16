@@ -1,0 +1,284 @@
+package org.opencarproject.launcher.core.model
+
+import kotlinx.serialization.Serializable
+
+/**
+ * DTOs / data models shared by all layers.
+ *
+ * They are "shape carriers" (DTOs): they contain no business logic or references
+ * to Android, so domain and JVM tests can use them without coupling.
+ */
+
+/** A grid cell (row, column). Also reused as `span` (height, width). */
+@Serializable
+data class Cell(val row: Int, val column: Int)
+
+/** Grid dimensions in number of cells. */
+@Serializable
+data class GridSpec(val columns: Int, val rows: Int)
+
+/** Item offered in the picker panel: a system widget or an app. */
+@Serializable
+data class CatalogItem(
+    val kind: CatalogItemKind,
+    /** Stable identifier: "package/class" (widget) or "package/activity" (app). */
+    val key: String,
+    val title: String,
+    val packageName: String,
+    val description: String = "",
+    /** Initial size suggested by the widget (rows × columns); `null` = the default. */
+    val suggestedSpan: Cell? = null,
+)
+
+/** Item already placed on the desktop. */
+@Serializable
+data class PlacedItem(
+    /** Stable, unique identity of the placed instance (see [Companion.identity]). */
+    val id: String,
+    val kind: CatalogItemKind,
+    /** Source component: "package/class" (widget) or "package/activity" (app). */
+    val componentKey: String,
+    /** Native appWidgetId for [CatalogItemKind.WIDGET]; `-1` for apps. */
+    val widgetId: Int = -1,
+    val cell: Cell,
+    val span: Cell,
+    val title: String,
+    val packageName: String,
+) {
+    companion object {
+        /**
+         * Builds the stable identity of a placed instance. Widgets are
+         * distinguished by their `appWidgetId` (two instances of the same provider can coexist);
+         * apps, by their component (an app is placed only once).
+         */
+        fun identity(kind: CatalogItemKind, componentKey: String, widgetId: Int): String =
+            when (kind) {
+                CatalogItemKind.WIDGET -> "widget-$widgetId"
+                CatalogItemKind.APP -> "app-$componentKey"
+                // Built-in modules: a single instance per type.
+                else -> "${kind.name.lowercase()}-$componentKey"
+            }
+    }
+}
+
+/** Launcher settings (persisted separately from the layout). */
+data class LauncherSettings(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** Hides the system status and navigation bars (revealed by swiping from the edge). */
+    val fullscreen: Boolean = false,
+    val temperatureUnit: TemperatureUnit = TemperatureUnit.AUTO,
+    val weatherPosition: WeatherPosition = WeatherPosition.LEFT,
+    val background: BackgroundStyle = BackgroundStyle.SOLID,
+    /** ARGB of the [BackgroundStyle.SOLID] background; null = the theme surface. */
+    val backgroundColor: Int? = null,
+    /** Light particles over the gradient background. */
+    val gradientParticles: Boolean = true,
+    /** Speed scene (car/rocket) on the side opposite the weather; off by default so split-screen stays clean. */
+    val speedScene: Boolean = false,
+    val speedSource: SpeedSource = SpeedSource.GPS,
+    /** Above this speed the car turns into a rocket. */
+    val rocketKmh: Int = 90,
+    /** Circle showing the speed inside the top scene. */
+    val showSpeedDial: Boolean = false,
+    val speedDialStyle: SpeedDialStyle = SpeedDialStyle.CIRCLE,
+    val speedUnit: SpeedUnit = SpeedUnit.AUTO,
+    val vehicleShape: VehicleShape = VehicleShape.CAR,
+    val vehicleColor: VehicleColor = VehicleColor.RED,
+    val sceneTheme: SceneTheme = SceneTheme.CITY,
+    val timeFormat: TimeFormat = TimeFormat.SYSTEM,
+    val appMenuStyle: AppMenuStyle = AppMenuStyle.BOTTOM_SHEET,
+    val accentColor: AccentColor = AccentColor.BLUE,
+    val dockIconSize: DockIconSize = DockIconSize.MEDIUM,
+    /** Label under the icon of desktop apps (icon only by default). */
+    val showAppLabels: Boolean = false,
+    /** Decorative animations at full frame rate instead of the lighter ~12 fps. */
+    val smoothAnimations: Boolean = false,
+    /** Shortcuts ("package/activity") on each side of the bottom bar, in order. */
+    val dockLeftApps: List<String> = emptyList(),
+    val dockRightApps: List<String> = emptyList(),
+    /** Items hidden by the user (everything visible by default). */
+    val hiddenElements: Set<DockElement> = emptySet(),
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM,
+    /** Zoom of the whole UI (1 = device density). */
+    val uiScale: Float = 1f,
+    /** Size of the app menu icons relative to the default. */
+    val menuIconScale: Float = 1f,
+    /** Neon glow on the screen edges following turns, acceleration and braking. */
+    val motionGlow: Boolean = false,
+    /** Multiplies the measured motion before thresholds (calibration for each car/sensor). */
+    val motionGlowSensitivity: Float = 1f,
+    /** How softly the glow glides between directions (0 = snappy, 1 = very soft). */
+    val motionGlowSmoothness: Float = 0.5f,
+    val motionGlowColor: GlowColor = GlowColor.ACCENT,
+    /** Where the glow reads turns from. */
+    val motionSource: MotionSource = MotionSource.SENSORS_AND_GPS,
+    val moduleShape: ModuleShape = ModuleShape.ROUNDED,
+    /** Corner radius of the module cards, in dp. */
+    val moduleCornerDp: Int = 12,
+    val assistantStyle: AssistantStyle = AssistantStyle.GOOGLE_ANIMATED,
+    /** Colored halo and border around the assistant pill. */
+    val assistantGlow: Boolean = true,
+    /** Bar at the bottom of the home screen that shows the climate for a few seconds when it changes. */
+    val climateBar: Boolean = false,
+    /** The climate bar floats over every app, not only Home (needs "display over other apps"). */
+    val climateBarEverywhere: Boolean = false,
+    /** The climate bar stays docked at the bottom over every app, which are resized above it (wm overscan, root adb). */
+    val climateBarDocked: Boolean = false,
+    /** The user turned the stereo's own AC popup off here; the launcher keeps it off. */
+    val hideNativeAcPopup: Boolean = false,
+    /** Door/trunk/hood alert drawn by the launcher over every app instead of the stereo's own. */
+    val launcherDoorAlert: Boolean = false,
+    /** The launcher's volume pill over every app when the volume changes (the stereo's bar still shows). */
+    val launcherVolumeIndicator: Boolean = false,
+    val volumePosition: VolumePosition = VolumePosition.BOTTOM,
+    val volumeSize: VolumeSize = VolumeSize.MEDIUM,
+    /** How long the volume indicator stays on screen after the last change. */
+    val volumeShowMs: Int = 2_500,
+    /** Checks GitHub once a day and notifies when a newer release is out. */
+    val updateNotify: Boolean = true,
+    /** Floating reverse camera + parking radar over any app while in reverse (off = system camera only). */
+    val reverseOverlay: Boolean = false,
+    /** Camera2 id of the reverse camera (on QF head units the rear input is "1"). */
+    val reverseCameraId: String = "1",
+    /** Closes the system's own full-screen reverse view so the floating one is visible. */
+    val hideSystemReverseView: Boolean = false,
+    /** GPU cleanup of the analog reverse video (deinterlace, denoise, sharpen). */
+    val reverseCleanImage: Boolean = false,
+    /** Strength of the cleanup's noise reduction, 0..1. */
+    val reverseDenoise: Float = 0.8f,
+    /** Strength of the cleanup's sharpening, 0..1. */
+    val reverseSharpness: Float = 0.2f,
+    /** Brightness of the cleaned image, 0..1 (0.5 = unchanged). */
+    val reverseBrightness: Float = 0.5f,
+    /** Contrast of the cleaned image, 0..1 (0.5 = unchanged). */
+    val reverseContrast: Float = 0.5f,
+    /** Floating music island over other apps while something plays and Home isn't in front. */
+    val floatingIsland: Boolean = false,
+    /** Lets a tap on the title shrink the floating island to a bubble (off = always expanded). */
+    val floatingIslandShrink: Boolean = false,
+    /** Where the floating island was left, as fractions (0..1) of the room it can move in. */
+    val floatingIslandX: Float = 0.5f,
+    val floatingIslandY: Float = 0f,
+    /** Music bars (widget, island, bubble) follow the audio actually playing; needs the mic permission. */
+    val musicReactiveBars: Boolean = false,
+    /** Package the "Maps (embedded)" module runs; empty = the default navigation app. */
+    val embeddedMapApp: String = "",
+    /** Resolution (% of the card) the embedded app draws at; lower costs less on weak GPUs. */
+    val embeddedMapScale: Int = 100,
+    /** Saved "Home" address used by "llévame a casa" / "navega a casa" voice commands. */
+    val homeAddress: String = "",
+    /** Automatically reads incoming notifications via TTS while Smart Drive is active. */
+    val whatsappAutoRead: Boolean = true,
+    /** Includes WhatsApp group conversations when auto-read is enabled (off by default). */
+    val whatsappIncludeGroups: Boolean = false,
+    /** Package names excluded from automatic TTS notification reading (empty = read all apps). */
+    val notificationMutedApps: Set<String> = emptySet(),
+    /** Text-to-speech playback rate multiplier (1.0 = normal speed). */
+    val ttsSpeechRate: Float = 1.0f,
+    /** Automatically activates Rest Mode after inactivity when not actively navigating. */
+    val autoRestMode: Boolean = true,
+    /** Minutes of user inactivity before automatic Rest Mode activates. */
+    val restModeTimeoutMinutes: Int = 2,
+)
+
+/** Current weather for the dock. */
+data class Weather(
+    /** Always in °C: the unit is applied on display, so changing it needs no new request. */
+    val celsius: Double,
+    val condition: WeatherCondition,
+    /** Day/night as reported at fetch time; prefer `WeatherSchedule.isDay` with the sun times. */
+    val isDay: Boolean,
+    /** City resolved by the system geocoder; `null` if unavailable. */
+    val city: String?,
+    /** Today's sunrise and sunset there (Unix seconds), to tell day from night at any later time. */
+    val sunriseSeconds: Long? = null,
+    val sunsetSeconds: Long? = null,
+    /** Where it was fetched, to refetch once the car has moved far enough. */
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0,
+)
+
+/** Device connected to the hotspot (only visible if the launcher is a system app). */
+data class HotspotClient(val name: String?, val ip: String?, val mac: String?)
+
+/**
+ * Full definition of the layout persisted in DataStore.
+ *
+ * Columns are stored in "half cells" ([columnScale] = 2): an app takes 1 column (half a
+ * cell, 2 fit per cell) and everything else takes twice that. Layouts saved earlier lack the
+ * field (it defaults to 1) and [toFineColumns] converts them without moving anything.
+ */
+@Serializable
+data class LayoutDefinition(
+    val grid: GridSpec = GridSpec(columns = 6, rows = 4),
+    val items: List<PlacedItem> = emptyList(),
+    val columnScale: Int = 1,
+) {
+    /** Converts a whole-cell layout to half cells (idempotent). */
+    fun toFineColumns(): LayoutDefinition {
+        if (columnScale == COLUMN_SCALE) return this
+        val factor = COLUMN_SCALE / columnScale.coerceAtLeast(1)
+        return copy(
+            grid = grid.copy(columns = grid.columns * factor),
+            items = items.map {
+                it.copy(
+                    cell = it.cell.copy(column = it.cell.column * factor),
+                    span = it.span.copy(column = it.span.column * factor),
+                )
+            },
+            columnScale = COLUMN_SCALE,
+        )
+    }
+
+    companion object {
+        /** Fine columns per visible cell. */
+        const val COLUMN_SCALE = 2
+
+        private const val PKG = "org.opencarproject.launcher"
+
+        private fun builtin(kind: CatalogItemKind, key: String, title: String, cell: Cell, span: Cell) =
+            PlacedItem(
+                id = PlacedItem.identity(kind, key, -1),
+                kind = kind,
+                componentKey = key,
+                cell = cell,
+                span = span,
+                title = title,
+                packageName = PKG,
+            )
+
+        /** Smart Drive split-screen template: 100% Music/Spotify (Maps runs beside Smart Drive). */
+        val DEFAULT = LayoutDefinition(
+            grid = GridSpec(columns = 6 * COLUMN_SCALE, rows = 4),
+            items = listOf(
+                builtin(CatalogItemKind.MEDIA, BuiltinKeys.MEDIA, "Reproductor", Cell(0, 0), Cell(4, 12)),
+            ),
+            columnScale = COLUMN_SCALE,
+        )
+    }
+}
+
+/** Component keys of the built-in modules (shared by the catalog and the default layout). */
+object BuiltinKeys {
+    const val MAP = "builtin/map"
+    const val MEDIA = "builtin/media"
+    const val NOTIFICATIONS = "builtin/notifications"
+    const val CLIMATE = "builtin/climate"
+    const val EMBEDDED_MAP = "builtin/embedded_map"
+}
+
+/**
+ * Immutable UI state of the launcher (single source of truth for the screen).
+ * Not serialized: it is the live state derived from layout + catalog + interaction.
+ */
+data class LauncherUiState(
+    val grid: GridSpec = GridSpec(columns = 6, rows = 4),
+    val items: List<PlacedItem> = emptyList(),
+    val catalog: List<CatalogItem> = emptyList(),
+    val layoutMode: LayoutMode = LayoutMode.NORMAL,
+    val panelState: PanelState = PanelState.CLOSED,
+    val dragPhase: DragPhase = DragPhase.IDLE,
+    val activeItemId: String? = null,
+    val previewCell: Cell? = null,
+    val previewSpan: Cell? = null,
+)

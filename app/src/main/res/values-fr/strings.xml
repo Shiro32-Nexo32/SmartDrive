@@ -1,0 +1,360 @@
+<resources>
+    <string name="close">Fermer</string>
+    <string name="add">Ajouter</string>
+    <string name="delete">Supprimer</string>
+    <string name="option_system">Système</string>
+    <string name="option_auto">Automatique</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_count">Notifications : %1$d</string>
+    <string name="apps">Apps</string>
+
+    <string name="widget_clock_label">Horloge en verre</string>
+    <string name="widget_media_label">Média en verre</string>
+    <string name="widget_media_now_playing">En cours de lecture</string>
+    <string name="widget_media_playing">Lecture…</string>
+    <string name="widget_media_next_track">Piste suivante</string>
+
+    <string name="module_navigation">Navigation</string>
+    <string name="module_embedded_map">Carte intégrée</string>
+    <string name="embedded_map_connecting">Connexion à l’autoradio… Si demandé, autorisez le débogage USB pour ce launcher.</string>
+    <string name="embedded_map_unavailable">L’intégration nécessite adb root sur le port 9876, indisponible sur cet appareil.</string>
+    <string name="embedded_map_no_app">Google Maps ou Waze n’est pas installé.</string>
+    <string name="embedded_map_retry">Réessayer</string>
+    <string name="embedded_map_open">Ouvrir la carte</string>
+    <string name="settings_embedded_map_app">App de la carte intégrée</string>
+    <string name="embedded_map_app_auto">Automatique</string>
+    <string name="settings_embedded_map_scale">Résolution de la carte intégrée</string>
+    <string name="settings_embedded_map_scale_note">Plus basse, elle utilise moins le CPU et le GPU ; la carte est moins nette.</string>
+    <string name="percent_value">%1$d %%</string>
+    <string name="module_media">Lecteur</string>
+
+    <string name="settings_title">Paramètres</string>
+    <string name="dock_add_left">Ajouter à la barre (gauche)</string>
+    <string name="dock_add_right">Ajouter à la barre (droite)</string>
+    <string name="dock_add_shortcut">Ajouter un raccourci</string>
+    <string name="dock_remove">Retirer de la barre</string>
+    <string name="edit_done">Terminer la modification</string>
+    <string name="grid_no_space">Plus de place sur la grille. Retirez ou réduisez un élément d\'abord.</string>
+    <string name="widget_unavailable">Ce widget n\'est plus disponible.</string>
+    <!-- Shown in the speedometer when location permission is missing; tap to grant it. -->
+    <string name="speed_needs_gps">GPS</string>
+    <string name="temperature_value_c">%1$d°C</string>
+    <string name="temperature_value_f">%1$d°F</string>
+    <string name="temperature_value_unknown">--°</string>
+    <!-- Badge text when there are more than 99 notifications. -->
+    <string name="badge_overflow">99+</string>
+    <!-- Joins short pieces of info on one line (app · time). Quoted to keep the spaces. -->
+    <string name="separator">" · "</string>
+    <!-- Card size while resizing: columns × rows. -->
+    <string name="span_size">%1$d × %2$d</string>
+
+    <string name="drawer_search">Rechercher des apps</string>
+    <string name="drawer_clear_search">Effacer la recherche</string>
+    <string name="drawer_no_results">Aucun résultat</string>
+    <string name="drawer_uninstall">Désinstaller</string>
+    <string name="drawer_uninstall_app">Désinstaller %1$s</string>
+    <string name="apps_back_home">Retour à l\'accueil</string>
+    <string name="apps_title">Applications</string>
+
+    <string name="picker_title">Ajouter au bureau</string>
+    <string name="picker_empty">Aucun élément disponible</string>
+
+    <string name="settings_language">Langue</string>
+    <string name="settings_ui_scale">Zoom</string>
+    <string name="percent">%1$d %%</string>
+    <string name="settings_fullscreen">Plein écran</string>
+    <string name="settings_fullscreen_desc">Masque les barres système. Balayez depuis le bord pour les afficher.</string>
+    <string name="settings_theme">Thème</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="settings_accent">Couleur d\'accent</string>
+    <string name="accent_blue">Bleu</string>
+    <string name="accent_teal">Turquoise</string>
+    <string name="accent_green">Vert</string>
+    <string name="accent_purple">Violet</string>
+    <string name="accent_pink">Rose</string>
+    <string name="accent_orange">Orange</string>
+    <string name="accent_red">Rouge</string>
+    <string name="accent_dynamic">Dynamique</string>
+    <string name="settings_background">Fond</string>
+    <string name="background_solid">Uni</string>
+    <string name="background_wallpaper">Fond d\'écran du système</string>
+    <string name="background_gradient">Dégradé</string>
+    <string name="settings_particles">Particules</string>
+    <string name="settings_particles_desc">Points lumineux qui flottent sur le dégradé.</string>
+    <string name="settings_speed_unit">Vitesse</string>
+    <string name="settings_temperature">Température</string>
+    <string name="temperature_celsius">Celsius (°C)</string>
+    <string name="temperature_fahrenheit">Fahrenheit (°F)</string>
+    <string name="settings_weather_position">Position de la météo</string>
+    <string name="position_left">Gauche</string>
+    <string name="position_center">Centre</string>
+    <string name="position_right">Droite</string>
+    <string name="settings_weather_center_unavailable">Le centre n\'est pas disponible quand la scène de vitesse est active.</string>
+    <string name="settings_speed_source">Source de la vitesse</string>
+    <string name="speed_source_gps">GPS (précis)</string>
+    <string name="speed_source_sensors">Capteurs (approximatif)</string>
+    <string name="settings_speed_dial">Compteur de vitesse</string>
+    <string name="settings_speed_dial_desc_scene">Dans la barre du haut, dans la scène de vitesse.</string>
+    <string name="settings_speed_dial_desc">Dans la barre du haut, du côté opposé à la météo.</string>
+    <string name="settings_speed_dial_style">Style du compteur</string>
+    <string name="speed_dial_circle">Cercle</string>
+    <string name="speed_dial_inline">Chiffres</string>
+    <string name="settings_motion_glow">Lueur de mouvement</string>
+    <string name="settings_motion_glow_desc">Les bords de l\'écran s\'illuminent dans la direction de la voiture : virages, accélération et freinage.</string>
+    <string name="settings_motion_glow_sensitivity">Sensibilité de la lueur</string>
+    <string name="settings_motion_glow_smoothness">Douceur de la lueur</string>
+    <string name="settings_motion_glow_color">Couleur de la lueur</string>
+    <string name="settings_motion_source">Source des virages</string>
+    <string name="motion_source_sensors_gps">Capteurs + GPS (plus rapide)</string>
+    <string name="motion_source_gps">GPS seul</string>
+    <string name="settings_motion_glow_test">Tester</string>
+    <string name="settings_speed_scene">Scène de vitesse</string>
+    <string name="settings_speed_scene_desc">Une voiture en ville qui se transforme en fusée quand vous roulez vite, du côté opposé à la météo.</string>
+    <string name="settings_rocket_from">Fusée à partir de (%1$s)</string>
+    <string name="settings_vehicle_shape">Silhouette</string>
+    <string name="vehicle_car">Voiture</string>
+    <string name="vehicle_suv">SUV</string>
+    <string name="vehicle_pickup">Pick-up</string>
+    <string name="vehicle_cat">Chat</string>
+    <string name="vehicle_dog">Chien</string>
+    <string name="vehicle_sports">Sportive</string>
+    <string name="vehicle_van">Fourgon</string>
+    <string name="vehicle_bus">Bus</string>
+    <string name="vehicle_motorbike">Moto</string>
+    <string name="vehicle_pixel_cat">Chat pixel</string>
+    <string name="settings_scene_theme">Décor</string>
+    <string name="scene_city">Ville</string>
+    <string name="scene_pixel">Pixel art</string>
+    <string name="scene_countryside">Campagne</string>
+    <string name="scene_beach">Plage</string>
+    <string name="scene_desert">Désert</string>
+    <string name="scene_snow">Neige</string>
+    <string name="scene_jungle">Jungle</string>
+    <string name="settings_color">Couleur</string>
+    <string name="settings_time_format">Format de l\'heure</string>
+    <string name="time_12h">12 h</string>
+    <string name="time_24h">24 h</string>
+    <string name="settings_app_menu">Menu des applications</string>
+    <string name="app_menu_bottom_sheet">Depuis le bas</string>
+    <string name="app_menu_swipe_page">Page à droite (balayez ←)</string>
+    <string name="settings_menu_icon_size">Taille des icônes du menu</string>
+    <string name="settings_smooth_animations">Animations fluides</string>
+    <string name="settings_smooth_animations_desc">Anime les fonds et les effets à pleine fréquence d’images. Utilise davantage le CPU et le GPU.</string>
+    <string name="settings_app_labels">Noms des apps</string>
+    <string name="settings_app_labels_desc">Affiche le nom sous l\'icône des apps du bureau.</string>
+    <string name="settings_module_shape">Forme des modules</string>
+    <string name="module_shape_rounded">Arrondie</string>
+    <string name="module_shape_scalloped">Fleur</string>
+    <string name="settings_module_roundness">Coins des modules</string>
+    <string name="settings_assistant_style">Style de l\'assistant</string>
+    <string name="assistant_style_google">Google</string>
+    <string name="assistant_style_logo">Logo de l\'app</string>
+    <string name="assistant_style_sparkles">Étincelles</string>
+    <string name="settings_assistant_glow">Bordure colorée</string>
+    <string name="settings_assistant_glow_desc">Halo et bordure aux couleurs de Google autour du bouton de l\'assistant.</string>
+    <string name="settings_reverse_overlay">Caméra de recul</string>
+    <string name="settings_reverse_overlay_desc">En marche arrière, affiche la caméra de recul et les radars de stationnement dans une fenêtre flottante par-dessus toute app.</string>
+    <string name="settings_reverse_camera">Caméra</string>
+    <string name="settings_reverse_hide_system">Masquer la caméra du système</string>
+    <string name="settings_reverse_hide_system_desc">Ferme la vue de recul plein écran de l\'autoradio pour que cette fenêtre flottante soit visible.</string>
+    <string name="settings_reverse_clean_image">Nettoyer l\'image</string>
+    <string name="settings_reverse_clean_image_desc">Supprime le bruit analogique et les lignes d\'entrelacement et rend la caméra de recul plus nette, sur le GPU.</string>
+    <string name="settings_reverse_denoise">Réduction du bruit</string>
+    <string name="settings_reverse_sharpness">Netteté</string>
+    <string name="settings_reverse_brightness">Luminosité</string>
+    <string name="settings_reverse_contrast">Contraste</string>
+    <string name="reverse_camera_option">Caméra %1$s</string>
+    <string name="settings_reverse_permission">Autoriser l\'affichage par-dessus les autres apps</string>
+    <string name="settings_reverse_test">Tester</string>
+    <string name="reverse_close">Fermer la caméra de recul</string>
+    <string name="reverse_camera_unavailable">Caméra indisponible</string>
+    <string name="reverse_radar">Radars de stationnement</string>
+    <string name="reverse_no_radar">Aucun capteur</string>
+    <string name="reverse_clear">Dégagé</string>
+    <string name="reverse_distance_cm">%1$d cm</string>
+    <string name="reverse_proximity_close">Très proche</string>
+    <string name="reverse_proximity_medium">Proche</string>
+    <string name="reverse_proximity_far">Loin</string>
+    <string name="settings_dock_icon_size">Taille des icônes de la barre</string>
+    <string name="size_small">Petite</string>
+    <string name="size_medium">Moyenne</string>
+    <string name="size_large">Grande</string>
+    <string name="settings_show">Afficher</string>
+    <string name="settings_show_desc">Choisissez ce qui apparaît dans les barres. Paramètres reste toujours visible.</string>
+    <string name="element_weather">Météo</string>
+    <string name="element_clock">Heure</string>
+    <string name="element_assistant">Assistant</string>
+    <string name="element_hotspot">Point d\'accès</string>
+    <string name="element_signal">Signal</string>
+    <string name="element_volume">Volume</string>
+    <string name="settings_grid">Grille</string>
+    <string name="settings_columns">Colonnes</string>
+    <string name="settings_rows">Lignes</string>
+    <string name="settings_grid_error">Tous les éléments ne tiennent pas en %1$d × %2$d. Retirez-en un d\'abord.</string>
+    <string name="settings_weather_attribution">Données météo : Open-Meteo.com (CC BY 4.0)</string>
+    <string name="stepper_decrease">Moins de %1$s</string>
+    <string name="stepper_increase">Plus de %1$s</string>
+
+    <string name="media_access_prompt">Autorisez l\'accès aux notifications pour contrôler la musique</string>
+    <string name="media_nothing_playing">Aucune lecture</string>
+    <string name="media_unknown">Inconnu</string>
+    <string name="media_previous">Précédent</string>
+    <string name="media_next">Suivant</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_play">Lecture</string>
+    <string name="media_queue">À suivre</string>
+    <string name="media_queue_open">Voir la file d\'attente</string>
+    <string name="media_queue_close">Retour au lecteur</string>
+
+    <string name="nav_navigating">Navigation en cours</string>
+    <string name="nav_navigate">Naviguer</string>
+    <string name="nav_with_app">avec %1$s</string>
+
+    <string name="notification_access_grant">Autoriser l\'accès</string>
+    <string name="notifications_access_prompt">Autorisez l\'accès aux notifications pour les voir ici</string>
+    <string name="notifications_empty">Aucune notification</string>
+    <string name="collapse">Réduire</string>
+    <string name="expand">Développer</string>
+    <string name="island_now">maintenant</string>
+    <string name="island_playing">en lecture</string>
+    <string name="island_call">appel</string>
+
+    <string name="signal_none">Pas de connexion</string>
+    <string name="signal_wifi">%1$s, niveau %2$d sur 4</string>
+    <string name="signal_mobile">Données mobiles %1$s, niveau %2$d sur 4</string>
+    <string name="volume_level">Volume %1$d %%</string>
+    <string name="volume_mute">Couper le son</string>
+    <string name="volume_unmute">Réactiver le son</string>
+    <string name="volume_down">Baisser le volume</string>
+    <string name="volume_up">Monter le volume</string>
+
+    <string name="weather_enable">Activer la météo</string>
+    <string name="weather_loading">Chargement…</string>
+    <string name="weather_clear">Dégagé</string>
+    <string name="weather_partly_cloudy">Partiellement nuageux</string>
+    <string name="weather_cloudy">Nuageux</string>
+    <string name="weather_fog">Brouillard</string>
+    <string name="weather_drizzle">Bruine</string>
+    <string name="weather_rain">Pluie</string>
+    <string name="weather_snow">Neige</string>
+    <string name="weather_thunderstorm">Orage</string>
+    <string name="weather_unknown">Météo</string>
+
+    <string name="hotspot_active">Point d\'accès actif</string>
+    <string name="vehicle_headlights_on">Phares allumés</string>
+    <string name="vehicle_reverse_gear">Marche arrière</string>
+    <string name="vehicle_gear_reverse">R</string>
+    <string name="settings_background_color">Couleur de fond</string>
+    <string name="background_color_custom">Personnalisée</string>
+    <string name="background_color_apply">Appliquer</string>
+    <string name="color_hue">Teinte</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Luminosité</string>
+    <plurals name="hotspot_devices">
+        <item quantity="one">Point d\'accès actif, %d appareil</item>
+        <item quantity="many">Point d\'accès actif, %d appareils</item>
+        <item quantity="other">Point d\'accès actif, %d appareils</item>
+    </plurals>
+    <plurals name="hotspot_connected">
+        <item quantity="one">Point d\'accès · %d connecté</item>
+        <item quantity="many">Point d\'accès · %d connectés</item>
+        <item quantity="other">Point d\'accès · %d connectés</item>
+    </plurals>
+    <string name="hotspot_system_only">Android ne permet qu\'aux apps système de voir les appareils connectés. Installez le launcher comme app système pour voir la liste (docs/HOTSPOT.md).</string>
+    <string name="hotspot_none">Aucun appareil connecté.</string>
+    <string name="hotspot_device">Appareil</string>
+
+    <string name="assistant_open">Ouvrir l\'assistant</string>
+    <string name="assistant_talk">Parlez à Google</string>
+    <string-array name="assistant_suggestions">
+        <item>Comment est la circulation jusqu\'à la maison ?</item>
+        <item>Emmène-moi à la station-service la plus proche</item>
+        <item>Mets de la musique pour conduire</item>
+        <item>Appelle maman</item>
+        <item>Lis mes messages</item>
+        <item>À quelle heure j\'arrive au travail ?</item>
+        <item>Dis à Ana que je suis en route</item>
+        <item>Va-t-il pleuvoir aujourd\'hui ?</item>
+        <item>Trouve un café à proximité</item>
+        <item>Monte le volume</item>
+        <item>Rappelle-moi d\'acheter du lait en arrivant</item>
+        <item>Où puis-je me garer ?</item>
+        <item>Mets mon podcast préféré</item>
+        <item>Quels restaurants y a-t-il à proximité ?</item>
+    </string-array>
+
+    <!-- Climate module -->
+    <string name="module_climate">Climatisation</string>
+    <string name="climate_unavailable">Aucun service de climatisation sur cet autoradio</string>
+    <string name="climate_power">Allumer/éteindre la clim</string>
+    <string name="climate_ac">A/C</string>
+    <string name="climate_auto">AUTO</string>
+    <string name="climate_recirculation">Recycl.</string>
+    <string name="climate_defrost_front">Désembuage avant</string>
+    <string name="climate_defrost_rear">Désembuage arrière</string>
+    <string name="climate_mode">Air</string>
+    <string name="climate_mode_face">Visage</string>
+    <string name="climate_mode_face_feet">Visage + pieds</string>
+    <string name="climate_mode_feet">Pieds</string>
+    <string name="climate_mode_windshield_feet">Pare-brise + pieds</string>
+    <string name="climate_temp_low">LO</string>
+    <string name="climate_temp_high">HI</string>
+    <string name="climate_read_only">%1$s n\'est pas encore pris en charge : lecture seule</string>
+    <string name="climate_off">Éteint</string>
+    <string name="climate_fan_level">Ventilation %1$d</string>
+    <string name="settings_climate">Climatisation</string>
+    <string name="settings_climate_native_popup">Fenêtre de clim du système</string>
+    <string name="settings_climate_native_popup_desc">La fenêtre de clim de l\'autoradio qui s\'affiche par-dessus tout quand la clim change</string>
+    <string name="settings_climate_bar">Barre de clim</string>
+    <string name="settings_climate_bar_desc">Affiche la température et la ventilation en bas de l\'écran d\'accueil quelques secondes quand la clim change</string>
+    <string name="settings_climate_bar_everywhere">Sur toutes les applis</string>
+    <string name="settings_climate_bar_everywhere_desc">Affiche aussi la barre par-dessus les autres applis, comme une carte. Nécessite \"superposition sur d\'autres applis\"</string>
+    <string name="settings_climate_bar_docked">Toujours visible</string>
+    <string name="settings_climate_bar_docked_desc">Garde la barre fixée en bas et réduit les applis pour ne jamais les masquer</string>
+    <string name="climate_waiting">En attente de la voiture…</string>
+    <string name="settings_floating_island">Île musicale flottante</string>
+    <string name="settings_floating_island_desc">Pendant la lecture de musique, lorsque vous êtes dans une autre app (comme une carte), affiche le lecteur dans une petite île flottante. Faites-la glisser où vous voulez ; touchez la pochette pour ouvrir l\'app.</string>
+    <string name="settings_floating_island_shrink">Île réductible</string>
+    <string name="settings_floating_island_shrink_desc">Touchez le titre pour réduire l\'île en une petite bulle ; touchez la bulle pour l\'agrandir à nouveau. Désactivé : toujours agrandie.</string>
+    <string name="settings_music_bars">Barres au rythme de la musique</string>
+    <string name="settings_music_bars_desc">Les barres de musique du widget, de l\'île et de la bulle bougent avec ce qui est joué. Demande l\'autorisation du micro pour lire la sortie audio ; rien n\'est enregistré.</string>
+    <string name="settings_floating_island_usage">La masquer dans l\'app de musique (autoriser l\'accès à l\'utilisation)</string>
+    <string name="floating_island_expand">Agrandir le lecteur</string>
+    <string name="floating_island_open">Ouvrir l\'app de musique</string>
+    <string name="floating_island_collapse">Réduire le lecteur</string>
+    <string name="settings_updates">Mises à jour</string>
+    <string name="settings_updates_version">Version installée %1$s</string>
+    <string name="settings_updates_keep">La mise à jour conserve vos réglages et votre écran d\'accueil.</string>
+    <string name="settings_updates_check">Rechercher des mises à jour</string>
+    <string name="settings_updates_checking">Recherche…</string>
+    <string name="settings_updates_latest">Vous avez la dernière version</string>
+    <string name="settings_updates_available">La version %1$s est disponible</string>
+    <string name="settings_updates_install">Télécharger et installer</string>
+    <string name="settings_updates_downloading">Téléchargement de la mise à jour…</string>
+    <string name="settings_updates_error">Impossible de joindre GitHub. Vérifiez la connexion et réessayez.</string>
+    <string name="settings_updates_install_error">La mise à jour n\'a pas pu être installée : %1$s</string>
+    <string name="settings_updates_notify">Me prévenir des mises à jour</string>
+    <string name="settings_updates_notify_desc">Vérifie GitHub une fois par jour et affiche une notification quand une nouvelle version sort</string>
+    <string name="settings_updates_allow_notifications">Autoriser les notifications</string>
+    <string name="update_channel">Mises à jour de l\'appli</string>
+    <string name="update_notification_title">Mise à jour disponible</string>
+    <string name="update_notification_text">Open Car Project %1$s est prête. Touchez pour l\'installer.</string>
+    <string name="settings_door_alert">Alerte portières du launcher</string>
+    <string name="settings_door_alert_desc">Affiche les portières, le coffre et le capot ouverts par-dessus toutes les apps avec le design du launcher, au lieu de celui de l\'autoradio</string>
+    <string name="doors_open">Ouvert</string>
+    <string name="door_front_left">Portière avant gauche</string>
+    <string name="door_front_right">Portière avant droite</string>
+    <string name="door_rear_left">Portière arrière gauche</string>
+    <string name="door_rear_right">Portière arrière droite</string>
+    <string name="door_trunk">Coffre</string>
+    <string name="door_hood">Capot</string>
+    <string name="settings_volume_indicator">Indicateur de volume du launcher</string>
+    <string name="settings_volume_indicator_desc">Affiche le volume par-dessus toutes les apps avec le design du launcher quand il change. La barre de l\'autoradio fait partie de son firmware : elle ne peut être ni désactivée ni masquée et reste affichée en haut</string>
+    <string name="settings_volume_position">Position</string>
+    <string name="settings_volume_size">Taille</string>
+    <string name="settings_volume_duration">Durée à l\'écran</string>
+    <string name="position_top">En haut</string>
+    <string name="position_bottom">En bas</string>
+    <string name="seconds_short">%1$s s</string>
+</resources>

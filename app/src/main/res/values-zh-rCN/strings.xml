@@ -1,0 +1,356 @@
+<resources>
+    <string name="close">关闭</string>
+    <string name="add">添加</string>
+    <string name="delete">删除</string>
+    <string name="option_system">跟随系统</string>
+    <string name="option_auto">自动</string>
+    <string name="notifications">通知</string>
+    <string name="notifications_count">通知：%1$d</string>
+    <string name="apps">应用</string>
+
+    <string name="widget_clock_label">玻璃时钟</string>
+    <string name="widget_media_label">玻璃媒体</string>
+    <string name="widget_media_now_playing">正在播放</string>
+    <string name="widget_media_playing">播放中…</string>
+    <string name="widget_media_next_track">下一首</string>
+
+    <string name="module_navigation">导航</string>
+    <string name="module_embedded_map">内嵌地图</string>
+    <string name="embedded_map_connecting">正在连接车机… 如有提示，请允许此启动器进行 USB 调试。</string>
+    <string name="embedded_map_unavailable">内嵌地图需要端口 9876 上的 root adb，此设备不可用。</string>
+    <string name="embedded_map_no_app">未安装 Google 地图或 Waze。</string>
+    <string name="embedded_map_retry">重试</string>
+    <string name="embedded_map_open">打开地图</string>
+    <string name="settings_embedded_map_app">内嵌地图应用</string>
+    <string name="embedded_map_app_auto">自动</string>
+    <string name="settings_embedded_map_scale">内嵌地图分辨率</string>
+    <string name="settings_embedded_map_scale_note">分辨率越低，CPU 和 GPU 占用越少；地图会略显模糊。</string>
+    <string name="percent_value">%1$d%%</string>
+    <string name="module_media">播放器</string>
+
+    <string name="settings_title">设置</string>
+    <string name="dock_add_left">添加到栏（左侧）</string>
+    <string name="dock_add_right">添加到栏（右侧）</string>
+    <string name="dock_add_shortcut">添加快捷方式</string>
+    <string name="dock_remove">从栏中移除</string>
+    <string name="edit_done">完成编辑</string>
+    <string name="grid_no_space">网格中没有空间。请先移除或缩小某个项目。</string>
+    <string name="widget_unavailable">该小组件已不可用。</string>
+    <!-- Shown in the speedometer when location permission is missing; tap to grant it. -->
+    <string name="speed_needs_gps">GPS</string>
+    <string name="temperature_value_c">%1$d°C</string>
+    <string name="temperature_value_f">%1$d°F</string>
+    <string name="temperature_value_unknown">--°</string>
+    <!-- Badge text when there are more than 99 notifications. -->
+    <string name="badge_overflow">99+</string>
+    <!-- Joins short pieces of info on one line (app · time). Quoted to keep the spaces. -->
+    <string name="separator">" · "</string>
+    <!-- Card size while resizing: columns × rows. -->
+    <string name="span_size">%1$d × %2$d</string>
+
+    <string name="drawer_search">搜索应用</string>
+    <string name="drawer_clear_search">清除搜索</string>
+    <string name="drawer_no_results">无结果</string>
+    <string name="drawer_uninstall">卸载</string>
+    <string name="drawer_uninstall_app">卸载%1$s</string>
+    <string name="apps_back_home">返回主屏幕</string>
+    <string name="apps_title">应用程序</string>
+
+    <string name="picker_title">添加到桌面</string>
+    <string name="picker_empty">没有可用的项目</string>
+
+    <string name="settings_language">语言</string>
+    <string name="settings_ui_scale">缩放</string>
+    <string name="percent">%1$d%%</string>
+    <string name="settings_fullscreen">全屏</string>
+    <string name="settings_fullscreen_desc">隐藏系统栏。从边缘滑动即可显示。</string>
+    <string name="settings_theme">主题</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="settings_accent">强调色</string>
+    <string name="accent_blue">蓝色</string>
+    <string name="accent_teal">青色</string>
+    <string name="accent_green">绿色</string>
+    <string name="accent_purple">紫色</string>
+    <string name="accent_pink">粉色</string>
+    <string name="accent_orange">橙色</string>
+    <string name="accent_red">红色</string>
+    <string name="accent_dynamic">动态</string>
+    <string name="settings_background">背景</string>
+    <string name="background_solid">纯色</string>
+    <string name="background_wallpaper">系统壁纸</string>
+    <string name="background_gradient">渐变</string>
+    <string name="settings_particles">粒子</string>
+    <string name="settings_particles_desc">漂浮在渐变上的光点。</string>
+    <string name="settings_speed_unit">速度</string>
+    <string name="settings_temperature">温度</string>
+    <string name="temperature_celsius">摄氏度（°C）</string>
+    <string name="temperature_fahrenheit">华氏度（°F）</string>
+    <string name="settings_weather_position">天气位置</string>
+    <string name="position_left">左</string>
+    <string name="position_center">中</string>
+    <string name="position_right">右</string>
+    <string name="settings_weather_center_unavailable">启用速度场景时无法使用中间位置。</string>
+    <string name="settings_speed_source">速度来源</string>
+    <string name="speed_source_gps">GPS（精确）</string>
+    <string name="speed_source_sensors">传感器（近似）</string>
+    <string name="settings_speed_dial">速度表</string>
+    <string name="settings_speed_dial_desc_scene">位于顶栏的速度场景中。</string>
+    <string name="settings_speed_dial_desc">位于顶栏，与天气相对的一侧。</string>
+    <string name="settings_speed_dial_style">速度表样式</string>
+    <string name="speed_dial_circle">圆形</string>
+    <string name="speed_dial_inline">数字</string>
+    <string name="settings_motion_glow">运动光效</string>
+    <string name="settings_motion_glow_desc">屏幕边缘朝车辆行驶方向发光：转弯、加速和刹车。</string>
+    <string name="settings_motion_glow_sensitivity">光效灵敏度</string>
+    <string name="settings_motion_glow_smoothness">光效平滑度</string>
+    <string name="settings_motion_glow_color">光效颜色</string>
+    <string name="settings_motion_source">转弯数据来源</string>
+    <string name="motion_source_sensors_gps">传感器 + GPS（更快）</string>
+    <string name="motion_source_gps">仅 GPS</string>
+    <string name="settings_motion_glow_test">测试</string>
+    <string name="settings_speed_scene">速度场景</string>
+    <string name="settings_speed_scene_desc">城市中的汽车，开得快时会变成火箭，位于与天气相对的一侧。</string>
+    <string name="settings_rocket_from">火箭起始速度（%1$s）</string>
+    <string name="settings_vehicle_shape">外形</string>
+    <string name="vehicle_car">轿车</string>
+    <string name="vehicle_suv">SUV</string>
+    <string name="vehicle_pickup">皮卡</string>
+    <string name="vehicle_cat">猫</string>
+    <string name="vehicle_dog">狗</string>
+    <string name="vehicle_sports">跑车</string>
+    <string name="vehicle_van">面包车</string>
+    <string name="vehicle_bus">巴士</string>
+    <string name="vehicle_motorbike">摩托车</string>
+    <string name="vehicle_pixel_cat">像素猫</string>
+    <string name="settings_scene_theme">场景</string>
+    <string name="scene_city">城市</string>
+    <string name="scene_pixel">像素风</string>
+    <string name="scene_countryside">乡村</string>
+    <string name="scene_beach">海滩</string>
+    <string name="scene_desert">沙漠</string>
+    <string name="scene_snow">雪地</string>
+    <string name="scene_jungle">丛林</string>
+    <string name="settings_color">颜色</string>
+    <string name="settings_time_format">时间格式</string>
+    <string name="time_12h">12 小时</string>
+    <string name="time_24h">24 小时</string>
+    <string name="settings_app_menu">应用菜单</string>
+    <string name="app_menu_bottom_sheet">从底部</string>
+    <string name="app_menu_swipe_page">右侧页面（向 ← 滑动）</string>
+    <string name="settings_menu_icon_size">应用菜单图标大小</string>
+    <string name="settings_smooth_animations">流畅动画</string>
+    <string name="settings_smooth_animations_desc">背景和特效以全帧率运行，会占用更多 CPU 和 GPU。</string>
+    <string name="settings_app_labels">应用名称</string>
+    <string name="settings_app_labels_desc">在桌面应用图标下方显示名称。</string>
+    <string name="settings_module_shape">模块形状</string>
+    <string name="module_shape_rounded">圆角</string>
+    <string name="module_shape_scalloped">花朵</string>
+    <string name="settings_module_roundness">模块圆角</string>
+    <string name="settings_assistant_style">助理样式</string>
+    <string name="assistant_style_google">Google</string>
+    <string name="assistant_style_logo">应用徽标</string>
+    <string name="assistant_style_sparkles">闪光</string>
+    <string name="settings_assistant_glow">彩色边框</string>
+    <string name="settings_assistant_glow_desc">助理按钮周围的 Google 配色光晕和边框。</string>
+    <string name="settings_reverse_overlay">倒车影像</string>
+    <string name="settings_reverse_overlay_desc">倒车时，在任意应用上方的悬浮窗中显示后视摄像头和泊车雷达。</string>
+    <string name="settings_reverse_camera">摄像头</string>
+    <string name="settings_reverse_hide_system">隐藏系统倒车影像</string>
+    <string name="settings_reverse_hide_system_desc">关闭车机自带的全屏倒车画面，以便显示此悬浮窗。</string>
+    <string name="settings_reverse_clean_image">优化画面</string>
+    <string name="settings_reverse_clean_image_desc">使用 GPU 去除模拟噪点和隔行扫描线，并锐化倒车影像。</string>
+    <string name="settings_reverse_denoise">降噪</string>
+    <string name="settings_reverse_sharpness">锐度</string>
+    <string name="settings_reverse_brightness">亮度</string>
+    <string name="settings_reverse_contrast">对比度</string>
+    <string name="reverse_camera_option">摄像头 %1$s</string>
+    <string name="settings_reverse_permission">允许显示在其他应用上层</string>
+    <string name="settings_reverse_test">测试</string>
+    <string name="reverse_close">关闭倒车影像</string>
+    <string name="reverse_camera_unavailable">摄像头不可用</string>
+    <string name="reverse_radar">泊车雷达</string>
+    <string name="reverse_no_radar">无雷达数据</string>
+    <string name="reverse_clear">无障碍</string>
+    <string name="reverse_distance_cm">%1$d 厘米</string>
+    <string name="reverse_proximity_close">非常近</string>
+    <string name="reverse_proximity_medium">近</string>
+    <string name="reverse_proximity_far">远</string>
+    <string name="settings_dock_icon_size">栏图标大小</string>
+    <string name="size_small">小</string>
+    <string name="size_medium">中</string>
+    <string name="size_large">大</string>
+    <string name="settings_show">显示</string>
+    <string name="settings_show_desc">选择栏中显示的内容。“设置”始终可见。</string>
+    <string name="element_weather">天气</string>
+    <string name="element_clock">时间</string>
+    <string name="element_assistant">助理</string>
+    <string name="element_hotspot">热点</string>
+    <string name="element_signal">信号</string>
+    <string name="element_volume">音量</string>
+    <string name="settings_grid">网格</string>
+    <string name="settings_columns">列</string>
+    <string name="settings_rows">行</string>
+    <string name="settings_grid_error">%1$d × %2$d 放不下所有项目。请先移除一些。</string>
+    <string name="settings_weather_attribution">天气数据：Open-Meteo.com（CC BY 4.0）</string>
+    <string name="stepper_decrease">减少%1$s</string>
+    <string name="stepper_increase">增加%1$s</string>
+
+    <string name="media_access_prompt">允许访问通知以控制音乐</string>
+    <string name="media_nothing_playing">未在播放</string>
+    <string name="media_unknown">未知</string>
+    <string name="media_previous">上一首</string>
+    <string name="media_next">下一首</string>
+    <string name="media_pause">暂停</string>
+    <string name="media_play">播放</string>
+    <string name="media_queue">接下来播放</string>
+    <string name="media_queue_open">查看播放队列</string>
+    <string name="media_queue_close">返回播放器</string>
+
+    <string name="nav_navigating">导航中</string>
+    <string name="nav_navigate">导航</string>
+    <string name="nav_with_app">使用 %1$s</string>
+
+    <string name="notification_access_grant">授予访问权限</string>
+    <string name="notifications_access_prompt">允许访问通知以在此处查看</string>
+    <string name="notifications_empty">没有通知</string>
+    <string name="collapse">收起</string>
+    <string name="expand">展开</string>
+    <string name="island_now">刚刚</string>
+    <string name="island_playing">正在播放</string>
+    <string name="island_call">通话中</string>
+
+    <string name="signal_none">无连接</string>
+    <string name="signal_wifi">%1$s，信号 %2$d/4</string>
+    <string name="signal_mobile">移动数据 %1$s，信号 %2$d/4</string>
+    <string name="volume_level">音量 %1$d%%</string>
+    <string name="volume_mute">静音</string>
+    <string name="volume_unmute">取消静音</string>
+    <string name="volume_down">降低音量</string>
+    <string name="volume_up">提高音量</string>
+
+    <string name="weather_enable">启用天气</string>
+    <string name="weather_loading">获取中…</string>
+    <string name="weather_clear">晴</string>
+    <string name="weather_partly_cloudy">局部多云</string>
+    <string name="weather_cloudy">多云</string>
+    <string name="weather_fog">雾</string>
+    <string name="weather_drizzle">毛毛雨</string>
+    <string name="weather_rain">雨</string>
+    <string name="weather_snow">雪</string>
+    <string name="weather_thunderstorm">雷暴</string>
+    <string name="weather_unknown">天气</string>
+
+    <string name="hotspot_active">热点已开启</string>
+    <string name="vehicle_headlights_on">大灯已开启</string>
+    <string name="vehicle_reverse_gear">倒挡</string>
+    <string name="vehicle_gear_reverse">R</string>
+    <string name="settings_background_color">背景颜色</string>
+    <string name="background_color_custom">自定义</string>
+    <string name="background_color_apply">应用</string>
+    <string name="color_hue">色相</string>
+    <string name="color_saturation">饱和度</string>
+    <string name="color_brightness">亮度</string>
+    <plurals name="hotspot_devices">
+        <item quantity="other">热点已开启，%d 台设备</item>
+    </plurals>
+    <plurals name="hotspot_connected">
+        <item quantity="other">热点 · 已连接 %d 台</item>
+    </plurals>
+    <string name="hotspot_system_only">Android 只允许系统应用查看已连接的设备。将启动器安装为系统应用即可查看列表（docs/HOTSPOT.md）。</string>
+    <string name="hotspot_none">没有已连接的设备。</string>
+    <string name="hotspot_device">设备</string>
+
+    <string name="assistant_open">打开助理</string>
+    <string name="assistant_talk">与 Google 对话</string>
+    <string-array name="assistant_suggestions">
+        <item>回家路上交通怎么样？</item>
+        <item>带我去最近的加油站</item>
+        <item>播放适合开车的音乐</item>
+        <item>给妈妈打电话</item>
+        <item>读我的消息</item>
+        <item>我几点能到公司？</item>
+        <item>告诉 Ana 我在路上了</item>
+        <item>今天会下雨吗？</item>
+        <item>找一家附近的咖啡店</item>
+        <item>调高音量</item>
+        <item>提醒我到了之后买牛奶</item>
+        <item>我可以在哪里停车？</item>
+        <item>播放我最喜欢的播客</item>
+        <item>附近有什么餐厅？</item>
+    </string-array>
+
+    <!-- Climate module -->
+    <string name="module_climate">空调</string>
+    <string name="climate_unavailable">此车机没有空调服务</string>
+    <string name="climate_power">开关空调</string>
+    <string name="climate_ac">A/C</string>
+    <string name="climate_auto">AUTO</string>
+    <string name="climate_recirculation">内循环</string>
+    <string name="climate_defrost_front">前除雾</string>
+    <string name="climate_defrost_rear">后除雾</string>
+    <string name="climate_mode">出风</string>
+    <string name="climate_mode_face">吹面</string>
+    <string name="climate_mode_face_feet">吹面 + 吹脚</string>
+    <string name="climate_mode_feet">吹脚</string>
+    <string name="climate_mode_windshield_feet">除雾 + 吹脚</string>
+    <string name="climate_temp_low">LO</string>
+    <string name="climate_temp_high">HI</string>
+    <string name="climate_read_only">%1$s 尚未适配：只读</string>
+    <string name="climate_off">已关闭</string>
+    <string name="climate_fan_level">风量 %1$d</string>
+    <string name="settings_climate">空调</string>
+    <string name="settings_climate_native_popup">系统空调弹窗</string>
+    <string name="settings_climate_native_popup_desc">空调变化时车机在任何界面上弹出的空调窗口</string>
+    <string name="settings_climate_bar">空调条</string>
+    <string name="settings_climate_bar_desc">空调变化时在桌面底部显示几秒钟温度和风量</string>
+    <string name="settings_climate_bar_everywhere">在所有应用上显示</string>
+    <string name="settings_climate_bar_everywhere_desc">也在其他应用（如地图）上方显示空调条。需要“显示在其他应用上层”权限</string>
+    <string name="settings_climate_bar_docked">始终显示</string>
+    <string name="settings_climate_bar_docked_desc">将空调栏固定在底部，并缩小所有应用以免遮挡</string>
+    <string name="climate_waiting">等待车辆数据…</string>
+    <string name="settings_floating_island">悬浮音乐岛</string>
+    <string name="settings_floating_island_desc">播放音乐且你在其他应用（如地图）中时，以小型悬浮岛显示播放器。可拖动到任意位置；点按封面可打开应用。</string>
+    <string name="settings_floating_island_shrink">可缩小的音乐岛</string>
+    <string name="settings_floating_island_shrink_desc">点按标题可将音乐岛缩小为小气泡；点按气泡可再次展开。关闭时：始终展开。</string>
+    <string name="settings_music_bars">音乐条随节奏跳动</string>
+    <string name="settings_music_bars_desc">小部件、音乐岛和气泡中的音乐条会随正在播放的内容跳动。需要麦克风权限来读取音频输出；不会录制任何内容。</string>
+    <string name="settings_floating_island_usage">在音乐应用内隐藏（允许使用情况访问权限）</string>
+    <string name="floating_island_expand">展开播放器</string>
+    <string name="floating_island_open">打开音乐应用</string>
+    <string name="floating_island_collapse">缩小播放器</string>
+    <string name="settings_updates">更新</string>
+    <string name="settings_updates_version">已安装版本 %1$s</string>
+    <string name="settings_updates_keep">更新会保留你的设置和桌面布局。</string>
+    <string name="settings_updates_check">检查更新</string>
+    <string name="settings_updates_checking">正在检查…</string>
+    <string name="settings_updates_latest">已是最新版本</string>
+    <string name="settings_updates_available">版本 %1$s 可用</string>
+    <string name="settings_updates_install">下载并安装</string>
+    <string name="settings_updates_downloading">正在下载更新…</string>
+    <string name="settings_updates_error">无法连接 GitHub。请检查网络后重试。</string>
+    <string name="settings_updates_install_error">无法安装更新：%1$s</string>
+    <string name="settings_updates_notify">有更新时通知我</string>
+    <string name="settings_updates_notify_desc">每天检查一次 GitHub，有新版本时显示通知</string>
+    <string name="settings_updates_allow_notifications">允许通知</string>
+    <string name="update_channel">应用更新</string>
+    <string name="update_notification_title">有可用更新</string>
+    <string name="update_notification_text">Open Car Project %1$s 已就绪。点按即可安装。</string>
+    <string name="settings_door_alert">启动器车门提醒</string>
+    <string name="settings_door_alert_desc">以启动器的样式在所有应用上方显示打开的车门、后备箱和引擎盖，而不是使用主机自带的提醒</string>
+    <string name="doors_open">已打开</string>
+    <string name="door_front_left">左前门</string>
+    <string name="door_front_right">右前门</string>
+    <string name="door_rear_left">左后门</string>
+    <string name="door_rear_right">右后门</string>
+    <string name="door_trunk">后备箱</string>
+    <string name="door_hood">引擎盖</string>
+    <string name="settings_volume_indicator">启动器音量指示</string>
+    <string name="settings_volume_indicator_desc">音量变化时，以启动器的样式在所有应用上方显示音量。主机自带的音量条属于其固件，无法关闭或遮挡，仍会显示在顶部</string>
+    <string name="settings_volume_position">位置</string>
+    <string name="settings_volume_size">大小</string>
+    <string name="settings_volume_duration">显示时长</string>
+    <string name="position_top">顶部</string>
+    <string name="position_bottom">底部</string>
+    <string name="seconds_short">%1$s 秒</string>
+</resources>

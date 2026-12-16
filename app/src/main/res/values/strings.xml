@@ -1,0 +1,469 @@
+<resources>
+    <!-- English is the fallback for locales without their own values-* folder.
+         Every key must also exist in values-es, values-zh-rCN, values-pt and values-fr. -->
+    <string name="app_name" translatable="false">Smart Drive</string>
+
+    <!-- Common -->
+    <string name="close">Close</string>
+    <string name="add">Add</string>
+    <string name="delete">Delete</string>
+    <string name="option_system">System</string>
+    <string name="option_auto">Automatic</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_count">Notifications: %1$d</string>
+    <string name="apps">Apps</string>
+
+    <!-- Home-screen widgets (RemoteViews) -->
+    <string name="widget_clock_label">Glass clock</string>
+    <string name="widget_media_label">Glass media</string>
+    <string name="widget_media_now_playing">Now playing</string>
+    <string name="widget_media_playing">Playing…</string>
+    <string name="widget_media_next_track">Next track</string>
+
+    <!-- Built-in modules -->
+    <string name="module_navigation">Navigation</string>
+    <string name="module_embedded_map">Maps (embedded)</string>
+    <string name="embedded_map_connecting">Connecting to the head unit… If asked, allow USB debugging for this launcher.</string>
+    <string name="embedded_map_unavailable">Embedding needs root adb on port 9876, which isn’t available on this device.</string>
+    <string name="embedded_map_no_app">Google Maps or Waze isn’t installed.</string>
+    <string name="embedded_map_retry">Retry</string>
+    <string name="embedded_map_open">Open map</string>
+    <string name="settings_embedded_map_app">Embedded map app</string>
+    <string name="embedded_map_app_auto">Automatic</string>
+    <string name="settings_embedded_map_scale">Embedded map resolution</string>
+    <string name="settings_embedded_map_scale_note">Lower uses less CPU and GPU; the map looks softer.</string>
+    <string name="percent_value">%1$d%%</string>
+    <string name="module_media">Player</string>
+
+    <!-- Launcher -->
+    <string name="settings_title">Settings</string>
+    <string name="dock_add_left">Add to the bar (left)</string>
+    <string name="dock_add_right">Add to the bar (right)</string>
+    <string name="dock_add_shortcut">Add shortcut</string>
+    <string name="dock_remove">Remove from the bar</string>
+    <string name="edit_done">Finish editing</string>
+    <string name="grid_no_space">There\'s no room on the grid. Remove or shrink something first.</string>
+    <string name="widget_unavailable">That widget is no longer available.</string>
+    <!-- Shown in the speedometer when location permission is missing; tap to grant it. -->
+    <string name="speed_needs_gps">GPS</string>
+    <string name="temperature_value_c">%1$d°C</string>
+    <string name="temperature_value_f">%1$d°F</string>
+    <string name="temperature_value_unknown">--°</string>
+    <!-- Badge text when there are more than 99 notifications. -->
+    <string name="badge_overflow">99+</string>
+    <!-- Joins short pieces of info on one line (app · time). Quoted to keep the spaces. -->
+    <string name="separator">" · "</string>
+    <!-- Card size while resizing: columns × rows. -->
+    <string name="span_size">%1$d × %2$d</string>
+
+    <!-- App menu -->
+    <string name="drawer_search">Search apps</string>
+    <string name="drawer_clear_search">Clear search</string>
+    <string name="drawer_no_results">No results</string>
+    <string name="drawer_uninstall">Uninstall</string>
+    <string name="drawer_uninstall_app">Uninstall %1$s</string>
+    <string name="apps_back_home">Back to home</string>
+    <string name="apps_title">Applications</string>
+
+    <!-- Widget picker -->
+    <string name="picker_title">Add to desktop</string>
+    <string name="picker_empty">No items available</string>
+
+    <!-- Settings -->
+    <string name="settings_language">Language</string>
+    <string name="settings_ui_scale">Zoom</string>
+    <string name="percent">%1$d %%</string>
+    <string name="settings_fullscreen">Fullscreen</string>
+    <string name="settings_fullscreen_desc">Hides the system bars. Swipe from the edge to show them.</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_accent">Accent color</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_teal">Teal</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_purple">Purple</string>
+    <string name="accent_pink">Pink</string>
+    <string name="accent_orange">Orange</string>
+    <string name="accent_red">Red</string>
+    <string name="accent_dynamic">Dynamic</string>
+    <string name="settings_background">Background</string>
+    <string name="background_solid">Plain</string>
+    <string name="background_wallpaper">System wallpaper</string>
+    <string name="background_gradient">Gradient</string>
+    <string name="settings_particles">Particles</string>
+    <string name="settings_particles_desc">Points of light floating over the gradient.</string>
+    <string name="settings_speed_unit">Speed</string>
+    <string name="settings_temperature">Temperature</string>
+    <string name="temperature_celsius">Celsius (°C)</string>
+    <string name="temperature_fahrenheit">Fahrenheit (°F)</string>
+    <string name="settings_weather_position">Weather position</string>
+    <string name="position_left">Left</string>
+    <string name="position_center">Center</string>
+    <string name="position_right">Right</string>
+    <string name="settings_weather_center_unavailable">Center isn\'t available while the speed scene is on.</string>
+    <string name="settings_speed_source">Speed source</string>
+    <string name="speed_source_gps">GPS (accurate)</string>
+    <string name="speed_source_sensors">Sensors (approximate)</string>
+    <string name="settings_speed_dial">Speedometer</string>
+    <string name="settings_speed_dial_desc_scene">In the top bar, inside the speed scene.</string>
+    <string name="settings_speed_dial_desc">In the top bar, opposite the weather.</string>
+    <string name="settings_speed_dial_style">Speedometer style</string>
+    <string name="speed_dial_circle">Circle</string>
+    <string name="speed_dial_inline">Numbers</string>
+    <string name="settings_motion_glow">Motion glow</string>
+    <string name="settings_motion_glow_desc">The screen edges light up towards where the car is going: turns, speeding up and braking.</string>
+    <string name="settings_motion_glow_sensitivity">Glow sensitivity</string>
+    <string name="settings_motion_glow_smoothness">Glow smoothness</string>
+    <string name="settings_motion_glow_color">Glow color</string>
+    <string name="settings_motion_source">Turn source</string>
+    <string name="motion_source_sensors_gps">Sensors + GPS (faster)</string>
+    <string name="motion_source_gps">GPS only</string>
+    <string name="settings_motion_glow_test">Test</string>
+    <string name="settings_speed_scene">Speed scene</string>
+    <string name="settings_speed_scene_desc">A car in the city that turns into a rocket when you go fast, opposite the weather.</string>
+    <string name="settings_rocket_from">Rocket from (%1$s)</string>
+    <string name="settings_vehicle_shape">Silhouette</string>
+    <string name="vehicle_car">Car</string>
+    <string name="vehicle_suv">SUV</string>
+    <string name="vehicle_pickup">Pickup</string>
+    <string name="vehicle_cat">Cat</string>
+    <string name="vehicle_dog">Dog</string>
+    <string name="vehicle_sports">Sports</string>
+    <string name="vehicle_van">Van</string>
+    <string name="vehicle_bus">Bus</string>
+    <string name="vehicle_motorbike">Motorbike</string>
+    <string name="vehicle_pixel_cat">Pixel cat</string>
+    <string name="settings_scene_theme">Scenery</string>
+    <string name="scene_city">City</string>
+    <string name="scene_pixel">Pixel art</string>
+    <string name="scene_countryside">Countryside</string>
+    <string name="scene_beach">Beach</string>
+    <string name="scene_desert">Desert</string>
+    <string name="scene_snow">Snow</string>
+    <string name="scene_jungle">Jungle</string>
+    <string name="settings_color">Color</string>
+    <string name="settings_time_format">Time format</string>
+    <string name="time_12h">12 h</string>
+    <string name="time_24h">24 h</string>
+    <string name="settings_app_menu">App menu</string>
+    <string name="app_menu_bottom_sheet">From the bottom</string>
+    <string name="app_menu_swipe_page">Page on the right (swipe ←)</string>
+    <string name="settings_menu_icon_size">App menu icon size</string>
+    <string name="settings_smooth_animations">Smooth animations</string>
+    <string name="settings_smooth_animations_desc">Animates backgrounds and effects at full frame rate. Uses more CPU and GPU.</string>
+    <string name="settings_app_labels">App names</string>
+    <string name="settings_app_labels_desc">Shows the name under the desktop app icons.</string>
+    <string name="settings_module_shape">Module shape</string>
+    <string name="module_shape_rounded">Rounded</string>
+    <string name="module_shape_scalloped">Flower</string>
+    <string name="settings_module_roundness">Module corners</string>
+    <string name="settings_assistant_style">Assistant style</string>
+    <string name="assistant_style_google">Google</string>
+    <string name="assistant_style_logo">App logo</string>
+    <string name="assistant_style_sparkles">Sparkles</string>
+    <string name="settings_assistant_glow">Colored border</string>
+    <string name="settings_assistant_glow_desc">Google-colored halo and border around the assistant pill.</string>
+    <string name="settings_reverse_overlay">Reverse camera</string>
+    <string name="settings_reverse_overlay_desc">In reverse, shows the rear camera and the parking sensors in a floating window over any app.</string>
+    <string name="settings_reverse_camera">Camera</string>
+    <string name="settings_reverse_hide_system">Hide the system camera</string>
+    <string name="settings_reverse_hide_system_desc">Closes the head unit\'s full-screen reverse view so this floating window is visible.</string>
+    <string name="settings_reverse_clean_image">Clean up the image</string>
+    <string name="settings_reverse_clean_image_desc">Removes analog noise and interlacing lines and sharpens the reverse camera, on the GPU.</string>
+    <string name="settings_reverse_denoise">Noise reduction</string>
+    <string name="settings_reverse_sharpness">Sharpness</string>
+    <string name="settings_reverse_brightness">Brightness</string>
+    <string name="settings_reverse_contrast">Contrast</string>
+    <string name="reverse_camera_option">Camera %1$s</string>
+    <string name="settings_reverse_permission">Allow display over other apps</string>
+    <string name="settings_reverse_test">Test</string>
+    <string name="reverse_close">Close reverse camera</string>
+    <string name="reverse_camera_unavailable">Camera unavailable</string>
+    <string name="reverse_radar">Parking sensors</string>
+    <string name="reverse_no_radar">No sensors</string>
+    <string name="reverse_clear">Clear</string>
+    <string name="reverse_distance_cm">%1$d cm</string>
+    <string name="reverse_proximity_close">Very close</string>
+    <string name="reverse_proximity_medium">Close</string>
+    <string name="reverse_proximity_far">Far</string>
+    <string name="settings_dock_icon_size">Bar icon size</string>
+    <string name="size_small">Small</string>
+    <string name="size_medium">Medium</string>
+    <string name="size_large">Large</string>
+    <string name="settings_show">Show</string>
+    <string name="settings_show_desc">Choose what appears in the bars. Settings always stays visible.</string>
+    <string name="element_weather">Weather</string>
+    <string name="element_clock">Time</string>
+    <string name="element_assistant">Assistant</string>
+    <string name="element_hotspot">Hotspot</string>
+    <string name="element_signal">Signal</string>
+    <string name="element_volume">Volume</string>
+    <string name="settings_grid">Grid</string>
+    <string name="settings_columns">Columns</string>
+    <string name="settings_rows">Rows</string>
+    <string name="settings_grid_error">Not everything fits in %1$d × %2$d. Remove something first.</string>
+    <string name="settings_weather_attribution">Weather data: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="stepper_decrease">Less %1$s</string>
+    <string name="stepper_increase">More %1$s</string>
+
+    <!-- Language names are always shown in their own language. -->
+    <string name="language_es" translatable="false">Español</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_zh" translatable="false">中文</string>
+    <string name="language_pt" translatable="false">Português</string>
+    <string name="language_fr" translatable="false">Français</string>
+
+    <!-- Media -->
+    <string name="media_access_prompt">Allow notification access to control the music</string>
+    <string name="media_nothing_playing">Nothing playing</string>
+    <string name="media_unknown">Unknown</string>
+    <string name="media_previous">Previous</string>
+    <string name="media_next">Next</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_play">Play</string>
+    <string name="media_queue">Up next</string>
+    <string name="media_queue_open">Show queue</string>
+    <string name="media_queue_close">Back to player</string>
+
+    <!-- Navigation -->
+    <string name="nav_navigating">Navigating</string>
+    <string name="nav_navigate">Navigate</string>
+    <string name="nav_with_app">with %1$s</string>
+
+    <!-- Notifications -->
+    <string name="notification_access_grant">Grant access</string>
+    <string name="notifications_access_prompt">Allow notification access to see them here</string>
+    <string name="notifications_empty">No notifications</string>
+    <string name="collapse">Collapse</string>
+    <string name="expand">Expand</string>
+    <string name="island_now">now</string>
+    <string name="island_playing">playing</string>
+    <string name="island_call">call</string>
+
+    <!-- Status -->
+    <string name="signal_none">No connection</string>
+    <string name="signal_wifi">%1$s, level %2$d of 4</string>
+    <string name="signal_mobile">Mobile data %1$s, level %2$d of 4</string>
+    <string name="volume_level">Volume %1$d %%</string>
+    <string name="volume_mute">Mute</string>
+    <string name="volume_unmute">Unmute</string>
+    <string name="volume_down">Volume down</string>
+    <string name="volume_up">Volume up</string>
+
+    <!-- Weather -->
+    <string name="weather_enable">Enable weather</string>
+    <string name="weather_loading">Loading…</string>
+    <string name="weather_clear">Clear</string>
+    <string name="weather_partly_cloudy">Partly cloudy</string>
+    <string name="weather_cloudy">Cloudy</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_thunderstorm">Thunderstorm</string>
+    <string name="weather_unknown">Weather</string>
+
+    <!-- Hotspot -->
+    <string name="hotspot_active">Hotspot on</string>
+    <string name="vehicle_headlights_on">Headlights on</string>
+    <string name="vehicle_reverse_gear">Reverse gear</string>
+    <string name="vehicle_gear_reverse">R</string>
+    <string name="settings_background_color">Background color</string>
+    <string name="background_color_custom">Custom</string>
+    <string name="background_color_apply">Apply</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Brightness</string>
+    <plurals name="hotspot_devices">
+        <item quantity="one">Hotspot on, %d device</item>
+        <item quantity="other">Hotspot on, %d devices</item>
+    </plurals>
+    <plurals name="hotspot_connected">
+        <item quantity="one">Hotspot · %d connected</item>
+        <item quantity="other">Hotspot · %d connected</item>
+    </plurals>
+    <string name="hotspot_system_only">Android only lets system apps see the connected devices. Install the launcher as a system app to see the list (docs/HOTSPOT.md).</string>
+    <string name="hotspot_none">No devices connected.</string>
+    <string name="hotspot_device">Device</string>
+
+    <!-- Assistant -->
+    <string name="assistant_open">Open assistant</string>
+    <string name="assistant_talk">Talk to Google</string>
+    <string-array name="assistant_suggestions">
+        <item>How\'s traffic on the way home?</item>
+        <item>Take me to the nearest gas station</item>
+        <item>Play some driving music</item>
+        <item>Call mom</item>
+        <item>Read my messages</item>
+        <item>When will I get to work?</item>
+        <item>Tell Ana I\'m on my way</item>
+        <item>Is it going to rain today?</item>
+        <item>Find a coffee shop nearby</item>
+        <item>Turn up the volume</item>
+        <item>Remind me to buy milk when I get there</item>
+        <item>Where can I park?</item>
+        <item>Play my favorite podcast</item>
+        <item>What restaurants are nearby?</item>
+    </string-array>
+
+    <!-- Climate module -->
+    <string name="module_climate">Climate</string>
+    <string name="climate_unavailable">No climate service on this head unit</string>
+    <string name="climate_power">Climate on/off</string>
+    <string name="climate_ac">A/C</string>
+    <string name="climate_auto">AUTO</string>
+    <string name="climate_recirculation">Recirc.</string>
+    <string name="climate_defrost_front">Front defrost</string>
+    <string name="climate_defrost_rear">Rear defrost</string>
+    <string name="climate_mode">Air</string>
+    <string name="climate_mode_face">Face</string>
+    <string name="climate_mode_face_feet">Face + feet</string>
+    <string name="climate_mode_feet">Feet</string>
+    <string name="climate_mode_windshield_feet">Windshield + feet</string>
+    <string name="climate_temp_low">LO</string>
+    <string name="climate_temp_high">HI</string>
+    <string name="climate_read_only">%1$s isn\'t mapped yet: read only</string>
+    <string name="climate_off">Off</string>
+    <string name="climate_fan_level">Fan %1$d</string>
+    <string name="settings_climate">Climate</string>
+    <string name="settings_climate_native_popup">System AC popup</string>
+    <string name="settings_climate_native_popup_desc">The head unit\'s AC window that appears over every screen when the climate changes</string>
+    <string name="settings_climate_bar">Climate bar</string>
+    <string name="settings_climate_bar_desc">Shows the temperature and fan at the bottom of the home screen for a few seconds when the climate changes</string>
+    <string name="settings_climate_bar_everywhere">Over every app</string>
+    <string name="settings_climate_bar_everywhere_desc">Also shows the bar over other apps, such as a map. Needs \"display over other apps\"</string>
+    <string name="settings_climate_bar_docked">Always visible</string>
+    <string name="settings_climate_bar_docked_desc">Keeps the bar docked at the bottom and shrinks every app so it never covers them</string>
+    <string name="climate_waiting">Waiting for the car…</string>
+    <string name="settings_floating_island">Floating music island</string>
+    <string name="settings_floating_island_desc">While music plays and you are in another app (like a map), shows the player in a small floating island. Drag it anywhere; tap the cover to open the app.</string>
+    <string name="settings_floating_island_shrink">Shrinkable island</string>
+    <string name="settings_floating_island_shrink_desc">Tap the title to shrink the island to a small bubble; tap the bubble to expand it again. Off: always expanded.</string>
+    <string name="settings_music_bars">Bars follow the music</string>
+    <string name="settings_music_bars_desc">The music bars in the widget, the island and the bubble move with what is playing. Asks for microphone permission to read the audio output; nothing is recorded.</string>
+    <string name="settings_floating_island_usage">Hide it inside the music app (allow usage access)</string>
+    <string name="floating_island_expand">Expand player</string>
+    <string name="floating_island_open">Open the music app</string>
+    <string name="floating_island_collapse">Shrink player</string>
+    <string name="settings_updates">Updates</string>
+    <string name="settings_updates_version">Installed version %1$s</string>
+    <string name="settings_updates_keep">Updating keeps your settings and layout.</string>
+    <string name="settings_updates_check">Check for updates</string>
+    <string name="settings_updates_checking">Checking…</string>
+    <string name="settings_updates_latest">You have the latest version</string>
+    <string name="settings_updates_available">Version %1$s is available</string>
+    <string name="settings_updates_install">Download and install</string>
+    <string name="settings_updates_downloading">Downloading the update…</string>
+    <string name="settings_updates_error">Couldn\'t reach GitHub. Check the connection and try again.</string>
+    <string name="settings_updates_install_error">The update couldn\'t be installed: %1$s</string>
+    <string name="settings_updates_notify">Notify me about updates</string>
+    <string name="settings_updates_notify_desc">Checks GitHub once a day and shows a notification when a new version is out</string>
+    <string name="settings_updates_allow_notifications">Allow notifications</string>
+    <string name="update_channel">App updates</string>
+    <string name="update_notification_title">Update available</string>
+    <string name="update_notification_text">Open Car Project %1$s is ready. Tap to install it.</string>
+    <string name="settings_door_alert">Launcher door alert</string>
+    <string name="settings_door_alert_desc">Shows open doors, trunk and hood over every app with the launcher\'s design, instead of the stereo\'s</string>
+    <string name="doors_open">Open</string>
+    <string name="door_front_left">Front left door</string>
+    <string name="door_front_right">Front right door</string>
+    <string name="door_rear_left">Rear left door</string>
+    <string name="door_rear_right">Rear right door</string>
+    <string name="door_trunk">Trunk</string>
+    <string name="door_hood">Hood</string>
+    <string name="settings_volume_indicator">Launcher volume indicator</string>
+    <string name="settings_volume_indicator_desc">Shows the volume over every app with the launcher\'s design when it changes. The stereo\'s own bar is part of its firmware: it can\'t be turned off or covered and still appears at the top</string>
+    <string name="settings_volume_position">Position</string>
+    <string name="settings_volume_size">Size</string>
+    <string name="settings_volume_duration">Time on screen</string>
+    <string name="position_top">Top</string>
+    <string name="position_bottom">Bottom</string>
+    <string name="seconds_short">%1$s s</string>
+
+    <!-- Smart Drive: Voice commands -->
+    <string name="voice_mic_button">Voice command</string>
+    <string name="voice_mic_Tap_hint">Speak</string>
+    <string name="voice_listening">Listening…</string>
+    <string name="voice_processing">Processing…</string>
+    <string name="voice_permission_required">Microphone permission is required for voice commands</string>
+    <string name="voice_unavailable">Speech recognition is not available on this device</string>
+    <string name="voice_no_match">Didn\'t catch any command</string>
+    <string name="voice_error_network">Network error during voice recognition</string>
+    <string name="voice_error_generic">Voice recognition error</string>
+    <string name="voice_not_understood">Command not recognized: \"%1$s\"</string>
+    <string name="voice_not_understood_tts">No he entendido el comando</string>
+    <string name="voice_confirm_play">Reproduciendo música</string>
+    <string name="voice_confirm_pause">Música en pausa</string>
+    <string name="voice_confirm_next">Siguiente canción</string>
+    <string name="voice_confirm_previous">Canción anterior</string>
+    <string name="voice_confirm_nav_home">Navegando a casa</string>
+    <string name="voice_home_not_set">Configura primero la dirección de casa en Ajustes</string>
+    <string name="voice_confirm_nav_to">Navegando a %1$s</string>
+    <string name="voice_confirm_search">Buscando %1$s</string>
+    <string name="voice_confirm_rest_on">Modo descanso activado</string>
+    <string name="voice_confirm_rest_off">Volviendo al panel</string>
+
+    <!-- Smart Drive: Rest mode -->
+    <string name="rest_mode_button">Rest mode</string>
+    <string name="rest_mode_exit">Back to dashboard</string>
+    <string name="rest_mode_hint">Tap anywhere to return</string>
+    <string name="rest_mode_temp_city">%1$s · %2$s</string>
+    <string name="rest_mode_degree_c">%1$d°C</string>
+    <string name="rest_mode_degree_f">%1$d°F</string>
+
+    <!-- Smart Drive: Settings -->
+    <string name="settings_smart_drive_section">Smart Drive</string>
+    <string name="settings_smart_drive_desc">Voice commands (es-ES), WhatsApp hands-free reader and rest mode</string>
+    <string name="settings_home_address">Home address</string>
+    <string name="settings_home_address_placeholder">Street, number, city</string>
+    <string name="settings_home_address_desc">Used when saying \"llévame a casa\" or \"navega a casa\"</string>
+    <string name="settings_whatsapp_auto_read">Read WhatsApp messages aloud</string>
+    <string name="settings_whatsapp_auto_read_desc">Reads incoming messages in memory only, never storing history or sending to AI</string>
+    <string name="settings_whatsapp_include_groups">Include WhatsApp groups</string>
+    <string name="settings_whatsapp_include_groups_desc">Also read incoming messages from group chats</string>
+    <string name="settings_whatsapp_grant_access">Grant notification access</string>
+    <string name="settings_tts_speech_rate">Voice reading speed (TTS)</string>
+    <string name="settings_tts_test">Test voice</string>
+    <string name="settings_tts_test_sample">Smart Drive listo para la ruta.</string>
+    <string name="settings_auto_rest_mode">Automatic rest mode</string>
+    <string name="settings_auto_rest_mode_desc">Shows a low-glare clock screen after inactivity when not actively navigating</string>
+    <string name="settings_rest_mode_timeout">Inactivity timeout (min)</string>
+
+    <!-- Smart Drive: 2-column Settings categories & cards -->
+    <string name="settings_cat_smart_drive">Smart Drive</string>
+    <string name="settings_cat_voice_whatsapp">Voice &amp; WhatsApp</string>
+    <string name="settings_cat_appearance">Appearance</string>
+    <string name="settings_cat_panel_dock">Dashboard &amp; Dock</string>
+    <string name="settings_card_home_title">Quick route Home</string>
+    <string name="settings_card_rest_title">Rest Mode</string>
+    <string name="settings_card_whatsapp_title">WhatsApp hands-free</string>
+    <string name="settings_card_voice_title">Voice control (es-ES)</string>
+    <string name="settings_voice_commands_hint">Say: \"Pon música\", \"Pausa\", \"Siguiente\", \"Anterior\", \"Llévame a casa\", \"Llévame a…\", \"Busca…\" or \"Modo descanso\".</string>
+    <string name="settings_whatsapp_access_granted">Notification access enabled</string>
+    <string name="settings_card_theme_title">Theme &amp; Colors</string>
+    <string name="settings_card_display_title">Display &amp; Units</string>
+    <string name="settings_card_cards_dock_title">Cards &amp; Bottom Dock</string>
+    <string name="settings_card_advanced_title">Advanced</string>
+    <string name="settings_card_advanced_desc">Speedometer, motion glow, floating island and updates</string>
+
+    <!-- Smart Drive: Dashboard 75/25 cards -->
+    <string name="nav_ready_badge">Ready to drive</string>
+    <string name="nav_idle_headline">Where are we going?</string>
+    <string name="nav_idle_subtitle_with_home">Home: %1$s</string>
+    <string name="nav_idle_subtitle_no_home">Open Maps or tap the microphone to speak a destination</string>
+    <string name="nav_open_google_maps">Open Google Maps</string>
+    <string name="nav_go_home">Go home</string>
+    <string name="nav_set_home">Set Home</string>
+    <string name="nav_quick_maps">Maps</string>
+    <string name="nav_quick_home">Home</string>
+    <string name="media_idle_hint">Open Spotify or say \"Pon música\"</string>
+    <string name="settings_cat_voice_notifications">Voice &amp; Notifications</string>
+    <string name="settings_card_notif_reader_title">Hands-free notifications</string>
+    <string name="settings_notif_auto_read">Read notifications aloud</string>
+    <string name="settings_notif_auto_read_desc">Reads incoming notifications in memory only, never storing history or sending to AI</string>
+    <string name="settings_notif_apps_title">Allowed apps</string>
+    <string name="settings_notif_apps_desc">Choose which apps Smart Drive reads aloud while driving</string>
+    <string name="settings_notif_apps_enable_all">Enable all</string>
+    <string name="settings_notif_apps_mute_all">Mute all</string>
+</resources>

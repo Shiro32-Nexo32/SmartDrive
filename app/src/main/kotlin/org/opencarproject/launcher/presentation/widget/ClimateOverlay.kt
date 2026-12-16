@@ -1,0 +1,134 @@
+package org.opencarproject.launcher.presentation.widget
+
+import android.content.Context
+import android.graphics.PixelFormat
+import android.provider.Settings
+import android.view.Gravity
+import android.view.WindowManager
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import org.opencarproject.launcher.data.embed.RootAdb
+import java.util.concurrent.Executors
+import kotlin.math.roundToInt
+import org.opencarproject.launcher.core.model.LauncherSettings
+import org.opencarproject.launcher.core.model.ThemeMode
+import org.opencarproject.launcher.presentation.common.OverlayOwner
+import org.opencarproject.launcher.presentation.common.localized
+import org.opencarproject.launcher.core.ui.theme.LauncherTheme
+
+/**
+ * The climate bar floating over every app, Home included, with the same slide-up animation.
+ * The window wraps the bar (zero-sized while it is hidden) and takes no focus, so the app below
+ * keeps the keyboard and every touch outside the bar. Needs "display over other apps"; until then Home shows its own bar.
+ *
+ * Docked, the bar is a full-width strip that is always shown, and `wm overscan` (through [RootAdb])
+ * shrinks the area every app lays out in so nothing ends up under it. Android 10 and older only.
+ */
+object ClimateOverlay {
+
+    /** Height of the docked strip, reserved at the bottom of the display. */
+    private const val DOCKED_HEIGHT_DP = 52
+
+    /** Root shell calls in order, off the main thread. */
+    private val shell = Executors.newSingleThreadExecutor()
+    private var reserved = false
+    private var docked = false
+
+    private val _active = MutableStateFlow(false)
+    /** The overlay is up, so Home must not draw a second bar. */
+    val active: StateFlow<Boolean> = _active
+
+    private val settings = MutableStateFlow(LauncherSettings())
+    private var scope: CoroutineScope? = null
+    private var view: ComposeView? = null
+    private var owner: OverlayOwner? = null
+
+    /** Follows the settings: called on every change from process start. */
+    fun apply(context: Context, next: LauncherSettings) {
+        val app = context.applicationContext
+        settings.value = next
+        if (!(next.climateBar && next.climateBarEverywhere)) {
+            scope?.cancel(); scope = null
+            hide(app)
+            return
+        }
+        if (scope != null && docked == next.climateBarDocked) return
+        scope?.cancel(); hide(app)
+        docked = next.climateBarDocked
+        // Retry each time Home comes or goes: the permission may have been granted meanwhile.
+        scope = MainScope().apply { launch { FloatingIsland.launcherVisible.collect { show(app) } } }
+    }
+
+    fun canDraw(context: Context) = Settings.canDrawOverlays(context)
+
+    private fun show(app: Context) {
+        if (view != null || !canDraw(app)) return
+        val wm = app.getSystemService(WindowManager::class.java)
+        val heightPx = (DOCKED_HEIGHT_DP * app.resources.displayMetrics.density).roundToInt()
+        // ponytail: Android 10 insets regular apps by the overscan twice (overscan + content insets),
+        // so half the strip is reserved; an app that honors it only once loses half the bar's height.
+        val overscanPx = heightPx / 2
+        val p = WindowManager.LayoutParams(
+            if (docked) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT,
+            if (docked) heightPx else WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            // Not FLAG_NOT_TOUCHABLE: Android 12+ fades such windows to 80% (touch occlusion rules).
+            // Docked: no limits, so the offset below can push it into the overscan strip.
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                if (docked) WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS else 0,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            // Overlays are laid out above the overscan strip (FLAG_LAYOUT_IN_OVERSCAN is ignored for them).
+            if (docked) y = -overscanPx
+        }
+        val lifecycle = OverlayOwner().also { owner = it }
+        val compose = ComposeView(app.localized(settings.value.appLanguage)).apply {
+            setViewTreeLifecycleOwner(lifecycle)
+            setViewTreeSavedStateRegistryOwner(lifecycle)
+            setContent {
+                val current by settings.collectAsStateWithLifecycle()
+                // The docked strip is always black, so it always uses the dark palette for its text.
+                LauncherTheme(themeMode = if (docked) ThemeMode.DARK else current.themeMode, accent = current.accentColor) {
+                    if (docked) {
+                        ClimateBar(docked = true)
+                    } else {
+                        // Same place as on Home; the padding keeps the slide inside the window.
+                        Box(Modifier.padding(bottom = 104.dp)) { ClimateBar() }
+                    }
+                }
+            }
+        }
+        if (runCatching { wm.addView(compose, p) }.isFailure) return lifecycle.destroy()
+        view = compose
+        if (docked) overscan(app, "0,0,0,$overscanPx").also { reserved = true }
+        lifecycle.resume()
+        _active.value = true
+    }
+
+    private fun hide(app: Context) {
+        view?.let { runCatching { app.getSystemService(WindowManager::class.java).removeView(it) } }
+        owner?.destroy()
+        view = null; owner = null
+        if (reserved) overscan(app, "reset").also { reserved = false }
+        _active.value = false
+    }
+
+    // ponytail: no retry; if root adb is unreachable the bar still shows, it just covers the app.
+    private fun overscan(app: Context, area: String) = shell.execute {
+        runCatching { RootAdb.connect(app).shell("wm overscan $area") }.onFailure { RootAdb.reset() }
+    }
+}

@@ -44,5 +44,10 @@ Thumbs.db
 *.hprof
 *.tmp
 
+# --- Local assistant / context ---
+.claude/
+CLAUDE.md
+PROJECT_CONTEXT.md
+
 # --- AI assistants (personal settings only; shared skills/agents are versioned) ---
 .claude/settings.local.json

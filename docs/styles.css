@@ -1157,6 +1157,89 @@ code, .mono {
   text-decoration: none;
 }
 
+/* Ko-fi Monster Download Modal */
+.dl-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(10, 16, 24, 0.62);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.dl-modal-backdrop.open {
+  display: flex;
+}
+
+.dl-modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 30px 26px 26px;
+  box-shadow: 0 28px 70px rgba(10, 16, 24, 0.28);
+  text-align: center;
+}
+
+.dl-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.dl-modal-close:hover {
+  background: var(--border);
+}
+
+.dl-modal-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  margin: 0 auto 14px;
+  display: block;
+}
+
+.dl-modal h3 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.dl-modal p {
+  font-size: 14.5px;
+  color: var(--ink-muted);
+  margin-bottom: 20px;
+}
+
+.dl-modal-kofi-btn {
+  width: 100%;
+  justify-content: center;
+  background: #ff5e5b;
+  color: #fff;
+  font-size: 15px;
+  padding: 13px 18px;
+}
+
+.dl-modal-kofi-btn:hover {
+  background: #e14b48;
+}
+
 @media (max-width: 900px) {
   .hero-grid,
   .grid-2,

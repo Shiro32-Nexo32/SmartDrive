@@ -54,10 +54,8 @@
             </p>
             <div class="hero-actions">
               <a
-                class="btn btn-primary"
+                class="btn btn-primary js-apk-download"
                 href="https://github.com/Shiro32-Nexo32/SmartDrive/releases/latest/download/SmartDrive.apk"
-                target="_blank"
-                rel="noopener"
               >
                 Descargar APK
               </a>
@@ -428,13 +426,29 @@
       <div class="container footer-inner">
         <span>Smart Drive — Software abierto (Apache 2.0)</span>
         <span>
-          <a href="https://ko-fi.com/shiro32" target="_blank" rel="noopener">Ko-fi</a>
+          <a href="https://ko-fi.com/shiro32" target="_blank" rel="noopener">Invítame a una Monster ☕</a>
           · Repositorio en
           <a href="https://github.com/Shiro32-Nexo32/SmartDrive" target="_blank" rel="noopener">GitHub</a>
-          · Parte de la base <code>open-car-project</code>
+          · Base <code>open-car-project</code>
         </span>
       </div>
     </footer>
+
+    <!-- KO-FI MONSTER DOWNLOAD MODAL -->
+    <div class="dl-modal-backdrop" id="dl-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dl-modal-title">
+      <div class="dl-modal">
+        <button class="dl-modal-close" id="dl-modal-close" type="button" aria-label="Cerrar y descargar">✕</button>
+        <img class="dl-modal-icon" src="assets/smartdrive-icon.svg" alt="Smart Drive" width="58" height="58" />
+        <h3 id="dl-modal-title">¿Me regalarías una Monster a cambio de este software? 🥤</h3>
+        <p>
+          Smart Drive es 100 % gratuito, sin anuncios y sin servidores. Si te acompaña en el coche,
+          puedes invitarme a una Monster antes de descargar el APK.
+        </p>
+        <button class="btn dl-modal-kofi-btn" id="dl-modal-kofi" type="button">
+          ⚡ Regalar una Monster en Ko-fi
+        </button>
+      </div>
+    </div>
 
     <script src="app.js"></script>
   </body>

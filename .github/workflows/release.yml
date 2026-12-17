@@ -26,13 +26,14 @@ jobs:
 
       - name: Build APK
         env:
-          VERSION_CODE: ${{ 100 + github.run_number }}
-          VERSION_NAME: 0.22.${{ github.run_number }}
           KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
+          chmod +x gradlew
+          export VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
+          export VERSION_NAME="0.22.${GITHUB_RUN_NUMBER}"
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.jks"
             export RELEASE_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"

@@ -222,5 +222,51 @@
     smartPane.style.width = `${pct}%`;
   });
 
+  // Ko-fi Monster download modal
+  const dlBackdrop = document.getElementById('dl-modal-backdrop');
+  const dlClose = document.getElementById('dl-modal-close');
+  const dlKofi = document.getElementById('dl-modal-kofi');
+  let pendingDownloadUrl = '';
+
+  function triggerApkDownload(url) {
+    if (!url) return;
+    const a = document.createElement('a');
+    a.href = url;
+    a.rel = 'noopener';
+    a.download = 'SmartDrive.apk';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function closeModalAndDownload() {
+    dlBackdrop.classList.remove('open');
+    triggerApkDownload(pendingDownloadUrl);
+    pendingDownloadUrl = '';
+  }
+
+  document.querySelectorAll('.js-apk-download').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      pendingDownloadUrl = link.getAttribute('href') || '';
+      dlBackdrop.classList.add('open');
+    });
+  });
+
+  dlKofi.addEventListener('click', () => {
+    window.open('https://ko-fi.com/shiro32', '_blank', 'noopener');
+    closeModalAndDownload();
+  });
+
+  dlClose.addEventListener('click', closeModalAndDownload);
+  dlBackdrop.addEventListener('click', (e) => {
+    if (e.target === dlBackdrop) closeModalAndDownload();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && dlBackdrop.classList.contains('open')) {
+      closeModalAndDownload();
+    }
+  });
+
   renderTrack();
 })();

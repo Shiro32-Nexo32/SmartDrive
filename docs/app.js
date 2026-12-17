@@ -4,7 +4,7 @@
     document.documentElement.setAttribute('data-theme', t);
     if (themeBtn) themeBtn.textContent = t === 'dark' ? 'Modo claro' : 'Modo oscuro';
   };
-  applyTheme(localStorage.getItem('smartdrive_theme') || 'light');
+  applyTheme(localStorage.getItem('smartdrive_theme') || 'dark');
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';

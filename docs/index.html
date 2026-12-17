@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Drive — Tu móvil Android como pantalla de coche (0 €)</title>
+    <meta
+      name="description"
+      content="Smart Drive convierte tu móvil Android en una pantalla multimedia de coche en horizontal junto a Google Maps en pantalla dividida, con Spotify, comandos de voz locales y lectura de notificaciones sin IA ni servidores."
+    />
+    <link rel="icon" type="image/svg+xml" href="assets/smartdrive-icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#top">
+          <img src="assets/smartdrive-icon.svg" alt="Icono de Smart Drive" width="30" height="30" />
+          <span>Smart Drive</span>
+        </a>
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a href="#simulador">Probar interfaz</a>
+          <a href="#capacidades">Qué hace</a>
+          <a href="#instalar">Instalar APK</a>
+          <a class="nav-cta" href="https://github.com/Shiro32-Nexo32/SmartDrive" target="_blank" rel="noopener">
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <section class="hero-wrap">
+        <div class="container hero-grid">
+          <div class="hero">
+            <p class="kicker">ANDROID NATIVO · PANTALLA DIVIDIDA · 0 €</p>
+            <h1>Tu móvil como pantalla de coche, sin suscripciones ni distracciones.</h1>
+            <p class="hero-lead">
+              <strong>Smart Drive</strong> está pensada para ir en horizontal junto a
+              <strong>Google Maps en pantalla dividida</strong>: controla Spotify con botones grandes,
+              lanza comandos de voz locales en español y escucha tus notificaciones sin apartar la
+              vista.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#instalar">Cómo instalar el APK</a>
+              <a class="btn btn-outline" href="#simulador">Probar simulador interactivo</a>
+            </div>
+            <div class="hero-meta">
+              <span>Sin backend ni suscripciones</span>
+              <span>Sin enviar mensajes a IA</span>
+              <span>Basado en open-car-project (Apache 2.0)</span>
+            </div>
+          </div>
+
+          <aside class="hero-summary-card" aria-label="Ficha técnica">
+            <h2>Resumen técnico real</h2>
+            <div class="spec-list">
+              <div class="spec-row">
+                <span class="spec-key">Formato</span>
+                <span class="spec-val">Android horizontal + Split-Screen</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Navegación</span>
+                <span class="spec-val">Google Maps (Launch Adjacent)</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Música</span>
+                <span class="spec-val">Spotify vía MediaSessionManager</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Voz</span>
+                <span class="spec-val">SpeechRecognizer es-ES (por botón)</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Notificaciones</span>
+                <span class="spec-val">TTS en memoria + selector por app</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Clima</span>
+                <span class="spec-val">Open-Meteo (gratuito, sin API key)</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE COCKPIT SIMULATOR -->
+      <section class="section" id="simulador">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">INTERFAZ ADAPTATIVA EN VIVO</p>
+            <h2>Pruébala al 50 %, al 25 % o arrastrando el divisor.</h2>
+            <p>
+              Reconstrucción interactiva de la app real: cambia el tamaño de la ventana dividida,
+              pasa canciones en Spotify, pulsa el micrófono o lanza una notificación de 2 segundos.
+            </p>
+          </div>
+
+          <div class="sim-controls">
+            <div class="tab-group" role="tablist" aria-label="Modo de pantalla">
+              <button class="tab-btn active" data-mode="50" type="button">Split 50 % + Maps</button>
+              <button class="tab-btn" data-mode="25" type="button">Split 25 % (Estrecho)</button>
+              <button class="tab-btn" data-mode="full" type="button">Solo Smart Drive</button>
+              <button class="tab-btn" data-mode="rest" type="button">Modo Descanso</button>
+              <button class="tab-btn" data-mode="settings" type="button">Ajustes (2 col.)</button>
+            </div>
+
+            <div class="sim-triggers">
+              <button class="chip-btn" id="trig-wa" type="button">Simular WhatsApp (2 s)</button>
+              <button class="chip-btn" id="trig-tg" type="button">Simular Telegram (2 s)</button>
+              <button class="chip-btn" id="trig-voice-home" type="button">Voz: «Llévame a casa»</button>
+            </div>
+          </div>
+
+          <div class="phone-shell">
+            <div class="phone-screen" id="sim-screen">
+              <!-- LEFT: SMART DRIVE -->
+              <div class="split-smartdrive is-50" id="sim-smartdrive">
+                <div class="sd-notif-toast" id="sim-notif-toast">
+                  <div class="sd-notif-badge" id="sim-notif-badge">W</div>
+                  <div style="min-width: 0; flex: 1">
+                    <div class="sd-notif-title" id="sim-notif-title">WhatsApp · Laura</div>
+                    <div class="sd-notif-body" id="sim-notif-body">Llego en cinco minutos</div>
+                  </div>
+                </div>
+
+                <div class="sd-topbar">
+                  <div class="sd-weather">
+                    <span>☀️</span>
+                    <span>18 °C <span class="sd-weather-city">· Madrid</span></span>
+                  </div>
+                  <div class="sd-quick-actions">
+                    <button class="sd-pill-btn" type="button" title="Abrir Google Maps">
+                      <span>🧭</span><span class="sd-pill-label">Maps</span>
+                    </button>
+                    <button class="sd-pill-btn" type="button" title="Ir a casa">
+                      <span>🏠</span><span class="sd-pill-label">Casa</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="sd-spotify-card" id="sim-spotify-card">
+                  <div class="sd-cover">🎵</div>
+                  <div class="sd-track-col">
+                    <div>
+                      <div class="sd-track-title" id="sim-track-title">Blinding Lights</div>
+                      <div class="sd-track-artist" id="sim-track-artist">The Weeknd</div>
+                    </div>
+                    <div class="sd-progress-track">
+                      <div class="sd-progress-fill" id="sim-progress-fill"></div>
+                    </div>
+                    <div class="sd-controls">
+                      <button class="sd-ctrl-btn" id="sim-prev-btn" type="button" aria-label="Anterior">⏮</button>
+                      <button class="sd-play-btn" id="sim-play-btn" type="button" aria-label="Play o Pausa">❚❚</button>
+                      <button class="sd-ctrl-btn" id="sim-next-btn" type="button" aria-label="Siguiente">⏭</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sd-dock">
+                  <div class="sd-dock-group">
+                    <div class="sd-clock">
+                      <strong>23:25</strong>
+                      <span>mié 16 dic</span>
+                    </div>
+                    <button class="sd-icon-btn" type="button" aria-label="Apps">⊞</button>
+                  </div>
+
+                  <button class="sd-mic-btn" id="sim-mic-btn" type="button">
+                    <span>🎙</span><span class="sd-mic-label">Hablar</span>
+                  </button>
+
+                  <div class="sd-dock-group">
+                    <button class="sd-icon-btn" id="sim-rest-btn" type="button" aria-label="Modo descanso">🌙</button>
+                    <button class="sd-icon-btn" id="sim-settings-btn" type="button" aria-label="Ajustes">⚙</button>
+                  </div>
+                </div>
+
+                <div class="sd-voice-banner" id="sim-voice-banner"></div>
+              </div>
+
+              <!-- DRAG HANDLE -->
+              <div class="split-divider" id="sim-divider" title="Arrastra para redimensionar"></div>
+
+              <!-- RIGHT: GOOGLE MAPS MOCK -->
+              <div class="split-maps" id="sim-maps">
+                <svg class="maps-route-svg" viewBox="0 0 400 400" preserveAspectRatio="none">
+                  <path d="M 110 420 L 145 270 L 235 200 L 250 40" fill="none" stroke="rgba(66,133,244,0.35)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M 110 420 L 145 270 L 235 200 L 250 40" fill="none" stroke="#4285F4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="145" cy="270" r="10" fill="#fff" stroke="#4285F4" stroke-width="5" />
+                </svg>
+                <div class="maps-turn-card">
+                  <div class="maps-turn-arrow">↱</div>
+                  <div>
+                    <div class="maps-turn-dist">80 m</div>
+                    <div class="maps-turn-street">Baixada de l'Estació</div>
+                  </div>
+                </div>
+                <div class="maps-eta-bar">
+                  <div><span class="maps-eta-time">14 min</span> · 8,4 km</div>
+                  <div class="mono" style="color: #9aa3b2">Google Maps</div>
+                </div>
+              </div>
+
+              <!-- REST MODE OVERLAY -->
+              <div class="sd-rest-overlay" id="sim-rest-overlay">
+                <div class="sd-rest-time">23:25</div>
+                <div class="sd-rest-date">Miércoles, 16 de diciembre</div>
+                <div class="sd-rest-temp">🌡 18 °C · Madrid</div>
+                <div class="sd-rest-hint">Toca cualquier parte para volver al panel</div>
+              </div>
+
+              <!-- 2-COLUMN SETTINGS OVERLAY -->
+              <div class="sd-settings-overlay" id="sim-settings-overlay">
+                <div class="sd-settings-rail">
+                  <div class="sd-settings-rail-head">
+                    <span>Ajustes</span>
+                    <button class="sd-icon-btn" id="sim-settings-close" type="button" style="width: 34px; height: 34px">✕</button>
+                  </div>
+                  <button class="sd-cat-btn active" data-cat="smartdrive" type="button">Smart Drive</button>
+                  <button class="sd-cat-btn" data-cat="voice" type="button">Voz y Notificaciones</button>
+                  <button class="sd-cat-btn" data-cat="appearance" type="button">Apariencia</button>
+                  <button class="sd-cat-btn" data-cat="dock" type="button">Panel y Dock</button>
+                </div>
+                <div class="sd-settings-pane" id="sim-settings-pane"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HONEST FEATURE MATRIX -->
+      <section class="section" id="capacidades" style="padding-top: 16px">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">SIN RODEOS</p>
+            <h2>Qué incluye el MVP (y qué deja fuera a propósito).</h2>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Qué tiene hoy</h3>
+              <ul class="clean-list">
+                <li><span class="mark-yes">✓</span><span><strong>Diseño para Split-Screen:</strong> ocupa el 50 % o el 25 % junto a Google Maps sin solapamientos ni controles recortados.</span></li>
+                <li><span class="mark-yes">✓</span><span><strong>Spotify completo siempre:</strong> carátula, progreso y botones de Anterior, Play/Pausa y Siguiente visibles en cualquier tamaño.</span></li>
+                <li><span class="mark-yes">✓</span><span><strong>Voz local en español:</strong> botón «Hablar» con reglas deterministas para música, «Llévame a [sitio] / casa», «Busca…» y Modo Descanso.</span></li>
+                <li><span class="mark-yes">✓</span><span><strong>Lectura de notificaciones por app:</strong> lee en voz alta las notificaciones nuevas pausando la música; tú eliges qué apps se leen y cuáles no.</span></li>
+                <li><span class="mark-yes">✓</span><span><strong>Notificaciones limpias de 2 s:</strong> aparece solo la más reciente durante 2 segundos arriba y desaparece hacia arriba.</span></li>
+                <li><span class="mark-yes">✓</span><span><strong>Modo Descanso:</strong> reloj grande nocturno activable a mano, por voz o tras 2 min de inactividad sin ruta activa.</span></li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3>Qué NO hace</h3>
+              <ul class="clean-list">
+                <li><span class="mark-no">✕</span><span><strong>No integra un mapa propio:</strong> usa tu Google Maps real para no pagar APIs ni duplicar el GPS.</span></li>
+                <li><span class="mark-no">✕</span><span><strong>No escucha de fondo:</strong> el micrófono solo se activa cuando tocas el botón «Hablar».</span></li>
+                <li><span class="mark-no">✕</span><span><strong>No guarda mensajes ni usa IA:</strong> las notificaciones se procesan en RAM para leerlas en voz alta y se descartan al instante.</span></li>
+                <li><span class="mark-no">✕</span><span><strong>No pide playlists concretas por voz:</strong> controla reproducción básica (play, pausa, siguiente, anterior).</span></li>
+                <li><span class="mark-no">✕</span><span><strong>No reproduce notas de voz de WhatsApp</strong> ni envía respuestas automáticas.</span></li>
+                <li><span class="mark-no">✕</span><span><strong>Solo Android</strong> (requiere Android 8.0 o superior).</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INSTALL STEPS -->
+      <section class="section" id="instalar" style="padding-top: 12px">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">INSTALACIÓN EN ANDROID</p>
+            <h2>Cómo instalar el APK en tu móvil en 3 pasos.</h2>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="step-num">01</div>
+              <h3>Descarga e instala el APK</h3>
+              <p>
+                Compila <code class="mono">.\gradlew.bat assembleDebug</code> o descarga el APK desde
+                GitHub Releases y ábrelo en tu móvil Android (acepta «Instalar apps desconocidas»).
+              </p>
+            </div>
+            <div class="card">
+              <div class="step-num">02</div>
+              <h3>Desbloquea ajustes restringidos</h3>
+              <p>
+                En Android 13+, si al activar el acceso a notificaciones sale «Acceso denegado»: ve a
+                <strong>Ajustes → Apps → Smart Drive → menú ⋮ → Permitir ajustes restringidos</strong>.
+              </p>
+            </div>
+            <div class="card">
+              <div class="step-num">03</div>
+              <h3>Configura tu «Casa»</h3>
+              <p>
+                Abre <strong>Ajustes → Smart Drive</strong>, guarda tu dirección de Casa y elige en
+                <strong>Voz y Notificaciones</strong> qué aplicaciones quieres que se lean en voz alta.
+              </p>
+            </div>
+          </div>
+
+          <div class="callout">
+            <strong>Privacidad real (0 €):</strong> Smart Drive no tiene servidores propios, no crea
+            cuentas de usuario, no usa claves de API de pago y no guarda ningún historial de tus
+            mensajes ni ubicaciones.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>Smart Drive — Software abierto (Apache 2.0)</span>
+        <span>
+          Repositorio en
+          <a href="https://github.com/Shiro32-Nexo32/SmartDrive" target="_blank" rel="noopener">GitHub</a>
+          · Parte de la base <code>open-car-project</code>
+        </span>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

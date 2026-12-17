@@ -1,4 +1,18 @@
 (() => {
+  const themeBtn = document.getElementById('theme-toggle');
+  const applyTheme = (t) => {
+    document.documentElement.setAttribute('data-theme', t);
+    if (themeBtn) themeBtn.textContent = t === 'dark' ? 'Modo claro' : 'Modo oscuro';
+  };
+  applyTheme(localStorage.getItem('smartdrive_theme') || 'dark');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('smartdrive_theme', next);
+      applyTheme(next);
+    });
+  }
+
   const TRACKS = [
     { title: 'Blinding Lights', artist: 'The Weeknd', bg: 'linear-gradient(135deg, #123e2d 0%, #16242b 58%, #10161d 100%)', pct: 48 },
     { title: 'Tití Me Preguntó', artist: 'Bad Bunny', bg: 'linear-gradient(135deg, #4b1d3f 0%, #1f1b2e 58%, #10161d 100%)', pct: 66 },

@@ -17,6 +17,22 @@
   --radius-sm: 12px;
   --shadow: 0 12px 32px rgba(15, 23, 34, 0.06);
   --shadow-device: 0 24px 60px rgba(10, 16, 24, 0.22);
+  --topbar-bg: rgba(244, 247, 250, 0.9);
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b1016;
+  --surface: #131a24;
+  --surface-soft: #1b2432;
+  --ink: #f1f5f9;
+  --ink-muted: #94a3b8;
+  --border: #263244;
+  --accent: #38bdf8;
+  --accent-hover: #0ea5e9;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --shadow-device: 0 24px 60px rgba(0, 0, 0, 0.65);
+  --topbar-bg: rgba(11, 16, 22, 0.9);
 }
 
 * {
@@ -60,7 +76,7 @@ code, .mono {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(244, 247, 250, 0.9);
+  background: var(--topbar-bg);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
@@ -107,6 +123,23 @@ code, .mono {
 
 .nav-links a:hover {
   color: var(--ink);
+}
+
+.theme-toggle {
+  appearance: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
 }
 
 .nav-cta {

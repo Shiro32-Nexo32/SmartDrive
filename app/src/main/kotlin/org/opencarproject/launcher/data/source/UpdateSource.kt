@@ -21,7 +21,7 @@ data class AppRelease(val version: String, val apkUrl: String)
  */
 object UpdateSource {
 
-    private const val LATEST = "https://api.github.com/repos/maldos23/open-car-project/releases/latest"
+    private const val LATEST = "https://api.github.com/repos/Shiro32-Nexo32/SmartDrive/releases/latest"
     const val ACTION_STATUS = "org.opencarproject.launcher.UPDATE_STATUS"
 
     fun currentVersion(context: Context): String =

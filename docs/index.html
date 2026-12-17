@@ -25,9 +25,13 @@
           <span>Smart Drive</span>
         </a>
         <nav class="nav-links" aria-label="Navegación principal">
-          <a href="#simulador">Probar interfaz</a>
-          <a href="#capacidades">Qué hace</a>
+          <a href="#capturas">Capturas</a>
+          <a href="#simulador">Simulador</a>
+          <a href="#como-se-usa">Cómo se usa</a>
           <a href="#instalar">Instalar APK</a>
+          <a class="nav-kofi" href="https://ko-fi.com/shiro32" target="_blank" rel="noopener">
+            Ko-fi
+          </a>
           <a class="nav-cta" href="https://github.com/Shiro32-Nexo32/SmartDrive" target="_blank" rel="noopener">
             GitHub
           </a>
@@ -49,8 +53,18 @@
               vista.
             </p>
             <div class="hero-actions">
-              <a class="btn btn-primary" href="#instalar">Cómo instalar el APK</a>
-              <a class="btn btn-outline" href="#simulador">Probar simulador interactivo</a>
+              <a
+                class="btn btn-primary"
+                href="https://github.com/Shiro32-Nexo32/SmartDrive/releases/latest/download/SmartDrive.apk"
+                target="_blank"
+                rel="noopener"
+              >
+                Descargar APK
+              </a>
+              <a class="btn btn-outline" href="#simulador">Probar simulador</a>
+              <a class="btn btn-kofi" href="https://ko-fi.com/shiro32" target="_blank" rel="noopener">
+                Apoyar en Ko-fi
+              </a>
             </div>
             <div class="hero-meta">
               <span>Sin backend ni suscripciones</span>
@@ -88,6 +102,48 @@
               </div>
             </div>
           </aside>
+        </div>
+      </section>
+
+      <!-- REAL PHONE SCREENSHOTS -->
+      <section class="section" id="capturas" style="padding-bottom: 16px">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">CAPTURAS REALES EN MÓVIL</p>
+            <h2>Así se ve en un Android real en horizontal.</h2>
+            <p>
+              Sin montajes: capturas reales ejecutándose en pantalla dividida junto a Google Maps y
+              su panel de configuración en 2 columnas.
+            </p>
+          </div>
+
+          <div class="shots-grid">
+            <figure class="shot-card">
+              <img
+                src="assets/shot-split-maps.jpg"
+                alt="Smart Drive en pantalla dividida junto a Google Maps"
+                loading="lazy"
+              />
+              <figcaption class="shot-caption">
+                <strong>Smart Drive + Google Maps en Split-Screen</strong>
+                Reproductor de Spotify completo a la izquierda con botones grandes, accesos rápidos
+                «Maps» y «Casa», temperatura y barra inferior sin solapamientos.
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card">
+              <img
+                src="assets/shot-ajustes.jpg"
+                alt="Ajustes de Smart Drive en 2 columnas para pantalla horizontal"
+                loading="lazy"
+              />
+              <figcaption class="shot-caption">
+                <strong>Configuración en 2 columnas</strong>
+                Menú lateral pensado para tocar conduciendo: dirección «Casa», lectura de
+                notificaciones en voz alta, selector por app y Modo Descanso.
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
@@ -236,6 +292,57 @@
         </div>
       </section>
 
+      <!-- HOW TO USE & ROADMAP -->
+      <section class="section" id="como-se-usa" style="padding-top: 16px; padding-bottom: 16px">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">GUÍA RÁPIDA DE USO</p>
+            <h2>Cómo se usa en el coche (y lo que viene después).</h2>
+            <p>
+              Pensada para abrirla antes de arrancar, poner Google Maps al lado y no tener que ir
+              tocando menús pequeños en marcha.
+            </p>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <h3>1. Voz por botón (es-ES)</h3>
+              <p>
+                No escucha todo el rato: solo cuando tocas el micrófono central. Puedes decirle
+                comandos directos en español:
+              </p>
+              <div class="cmd-chips">
+                <span class="cmd-chip">«Pon música»</span>
+                <span class="cmd-chip">«Pausa»</span>
+                <span class="cmd-chip">«Siguiente»</span>
+                <span class="cmd-chip">«Llévame a casa»</span>
+                <span class="cmd-chip">«Llévame a [sitio]»</span>
+                <span class="cmd-chip">«Busca gasolinera»</span>
+                <span class="cmd-chip">«Modo descanso»</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>2. Notificaciones y Modo Descanso</h3>
+              <p>
+                Lee en voz alta las notificaciones de las apps que tú elijas (pausando la música y
+                devolviéndola al terminar), muestra un aviso arriba de 2 s y pasa a pantalla oscura
+                de reloj tras 2 min sin tocar nada si no estás navegando.
+              </p>
+            </div>
+
+            <div class="card">
+              <h3>3. Lo que tendrá próximamente</h3>
+              <ul class="clean-list">
+                <li><span class="mark-yes">→</span><span><strong>Spotify App Remote:</strong> pedir playlists y canciones concretas por voz sin coste.</span></li>
+                <li><span class="mark-yes">→</span><span><strong>Auto-actualización diaria:</strong> aviso dentro de la app cada vez que haya nueva versión en GitHub Releases.</span></li>
+                <li><span class="mark-yes">→</span><span><strong>Más atajos de ruta:</strong> favoritos rápidos (Trabajo, etc.) junto al botón «Casa».</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- HONEST FEATURE MATRIX -->
       <section class="section" id="capacidades" style="padding-top: 16px">
         <div class="container">
@@ -310,7 +417,8 @@
           <div class="callout">
             <strong>Privacidad real (0 €):</strong> Smart Drive no tiene servidores propios, no crea
             cuentas de usuario, no usa claves de API de pago y no guarda ningún historial de tus
-            mensajes ni ubicaciones.
+            mensajes ni ubicaciones. Si te resulta útil para el coche, puedes invitarme a un café en
+            <a href="https://ko-fi.com/shiro32" target="_blank" rel="noopener" style="color: inherit; font-weight: 700">ko-fi.com/shiro32</a>.
           </div>
         </div>
       </section>
@@ -320,7 +428,8 @@
       <div class="container footer-inner">
         <span>Smart Drive — Software abierto (Apache 2.0)</span>
         <span>
-          Repositorio en
+          <a href="https://ko-fi.com/shiro32" target="_blank" rel="noopener">Ko-fi</a>
+          · Repositorio en
           <a href="https://github.com/Shiro32-Nexo32/SmartDrive" target="_blank" rel="noopener">GitHub</a>
           · Parte de la base <code>open-car-project</code>
         </span>

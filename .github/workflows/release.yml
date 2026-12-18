@@ -49,7 +49,20 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: v0.22.${{ github.run_number }}
         run: |
+          PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          if [ -s docs/RELEASE_NOTES.md ] && ( [ -z "$PREV_TAG" ] || git diff --name-only "${PREV_TAG}..HEAD" | grep -qx "docs/RELEASE_NOTES.md" ); then
+            NOTES_FILE="docs/RELEASE_NOTES.md"
+          else
+            NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+            echo "### Qué ha cambiado en esta versión" > "$NOTES_FILE"
+            if [ -n "$PREV_TAG" ]; then
+              git log "${PREV_TAG}..HEAD" --pretty=format:"- %s" >> "$NOTES_FILE"
+            else
+              git log -n 5 --pretty=format:"- %s" >> "$NOTES_FILE"
+            fi
+            printf "\n\n### Cómo actualizar\nSi ya tienes Smart Drive instalada, abre la notificación de nueva versión o entra en **Ajustes → Actualizaciones**.\n" >> "$NOTES_FILE"
+          fi
           gh release create "$TAG" SmartDrive.apk \
             --title "Smart Drive $TAG" \
-            --notes "Compilación automática desde main (${{ github.sha }})." \
+            --notes-file "$NOTES_FILE" \
             --latest

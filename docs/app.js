@@ -259,12 +259,12 @@
     pendingDownloadUrl = '';
   }
 
-  document.querySelectorAll('.js-apk-download').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      pendingDownloadUrl = link.getAttribute('href') || '';
-      dlBackdrop.classList.add('open');
-    });
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('.js-apk-download');
+    if (!link) return;
+    e.preventDefault();
+    pendingDownloadUrl = link.getAttribute('href') || '';
+    dlBackdrop.classList.add('open');
   });
 
   dlKofi.addEventListener('click', () => {
@@ -282,5 +282,104 @@
     }
   });
 
+  // Live GitHub Releases feed
+  const releasesList = document.getElementById('releases-list');
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatInline(text) {
+    return escapeHtml(text)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+
+  function renderReleaseBody(md) {
+    const lines = String(md || '').split(/\r?\n/);
+    let html = '';
+    let inList = false;
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) {
+        if (inList) { html += '</ul>'; inList = false; }
+        continue;
+      }
+      if (line.startsWith('### ') || line.startsWith('## ')) {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<h4>${formatInline(line.replace(/^#{2,3}\s+/, ''))}</h4>`;
+      } else if (/^[-*•]\s+/.test(line)) {
+        if (!inList) { html += '<ul>'; inList = true; }
+        html += `<li>${formatInline(line.replace(/^[-*•]\s+/, ''))}</li>`;
+      } else {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<p>${formatInline(line)}</p>`;
+      }
+    }
+    if (inList) html += '</ul>';
+    return html || '<p>Mejoras y correcciones generales para que la app vaya más fluida.</p>';
+  }
+
+  function formatDateEs(iso) {
+    try {
+      return new Date(iso).toLocaleDateString('es-ES', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    } catch {
+      return '';
+    }
+  }
+
+  async function loadReleases() {
+    if (!releasesList) return;
+    try {
+      const res = await fetch('https://api.github.com/repos/Shiro32-Nexo32/SmartDrive/releases?per_page=5', {
+        headers: { Accept: 'application/vnd.github+json' },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const releases = await res.json();
+      if (!Array.isArray(releases) || releases.length === 0) {
+        releasesList.innerHTML = '<div class="card release-loading">Todavía no hay lanzamientos publicados.</div>';
+        return;
+      }
+      releasesList.innerHTML = releases.map((rel, idx) => {
+        const apk = (rel.assets || []).find((a) => a.name && a.name.endsWith('.apk'));
+        const downloadBtn = apk
+          ? `<a class="btn btn-primary js-apk-download" style="padding:8px 16px;font-size:13px;" href="${escapeHtml(apk.browser_download_url)}">Descargar APK</a>`
+          : `<a class="btn btn-outline" style="padding:8px 16px;font-size:13px;" href="${escapeHtml(rel.html_url)}" target="_blank" rel="noopener">Ver en GitHub</a>`;
+        const latestBadge = idx === 0 ? '<span class="release-badge-latest">ÚLTIMA</span>' : '';
+        return `
+          <article class="release-card${idx === 0 ? ' is-latest' : ''}">
+            <div class="release-head">
+              <div class="release-meta">
+                <span class="release-tag">${escapeHtml(rel.tag_name)}</span>
+                ${latestBadge}
+                <span class="release-date">${escapeHtml(formatDateEs(rel.published_at))}</span>
+              </div>
+              ${downloadBtn}
+            </div>
+            <div class="release-body">${renderReleaseBody(rel.body)}</div>
+          </article>
+        `;
+      }).join('');
+    } catch {
+      releasesList.innerHTML = `
+        <div class="card release-loading">
+          No se pudieron cargar las notas en directo ahora mismo. Puedes consultarlas en
+          <a href="https://github.com/Shiro32-Nexo32/SmartDrive/releases" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">GitHub Releases</a>.
+        </div>
+      `;
+    }
+  }
+
   renderTrack();
+  loadReleases();
 })();

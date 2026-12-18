@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=2" />
   </head>
   <body>
     <header class="topbar">
@@ -28,6 +28,7 @@
           <a href="#capturas">Capturas</a>
           <a href="#simulador">Simulador</a>
           <a href="#como-se-usa">Cómo se usa</a>
+          <a href="#actualizaciones">Actualizaciones</a>
           <a href="#instalar">Instalar APK</a>
           <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar tema">
             Modo claro
@@ -380,6 +381,35 @@
         </div>
       </section>
 
+      <!-- LATEST RELEASES / CHANGELOG -->
+      <section class="section" id="actualizaciones" style="padding-top: 16px">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">NOVEDADES Y RELEASES</p>
+            <h2>Últimas actualizaciones</h2>
+            <p>
+              Se actualiza solo con cada nuevo lanzamiento en GitHub, explicado claro y sin
+              tecnicismos para que cualquiera sepa qué ha mejorado.
+            </p>
+          </div>
+
+          <div class="releases-list" id="releases-list" aria-live="polite">
+            <div class="card release-loading">Cargando últimas versiones desde GitHub…</div>
+          </div>
+
+          <div class="releases-footer">
+            <a
+              class="btn btn-outline"
+              href="https://github.com/Shiro32-Nexo32/SmartDrive/releases"
+              target="_blank"
+              rel="noopener"
+            >
+              Ver historial completo en GitHub
+            </a>
+          </div>
+        </div>
+      </section>
+
       <!-- INSTALL STEPS -->
       <section class="section" id="instalar" style="padding-top: 12px">
         <div class="container">
@@ -453,6 +483,6 @@
       </div>
     </div>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=2"></script>
   </body>
 </html>

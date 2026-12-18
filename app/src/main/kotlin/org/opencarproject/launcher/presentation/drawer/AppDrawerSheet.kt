@@ -21,10 +21,13 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -115,6 +118,8 @@ fun AppDrawerContent(
     iconSize: Dp,
     modifier: Modifier = Modifier,
     onUninstall: ((CatalogItem) -> Unit)? = null,
+    headerLeading: (@Composable () -> Unit)? = null,
+    compact: Boolean = false,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val filtered = remember(apps, query) { apps.filter { TextSearch.matches(it.title, query) } }
@@ -130,51 +135,63 @@ fun AppDrawerContent(
             indication = null,
         ) { editing = false },
     ) {
-        TextField(
-            value = query,
-            onValueChange = { query = it },
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(R.string.drawer_search)) },
-            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    IconButton(onClick = { query = "" }) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.drawer_clear_search))
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
+        ) {
+            headerLeading?.invoke()
+            TextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = if (compact) 48.dp else 56.dp),
+                placeholder = { Text(stringResource(R.string.drawer_search)) },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.drawer_clear_search))
+                        }
                     }
-                }
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(28.dp),
-            // Lighter than the container (sheet or card) so the search box stands out.
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-            ),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-            // "Go" on the keyboard opens the first result.
-            keyboardActions = KeyboardActions(onGo = {
-                focusManager.clearFocus()
-                filtered.firstOrNull()?.let(onLaunch)
-            }),
-        )
-        Spacer(Modifier.height(16.dp))
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(28.dp),
+                // Lighter than the container (sheet or card) so the search box stands out.
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                ),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                // "Go" on the keyboard opens the first result.
+                keyboardActions = KeyboardActions(onGo = {
+                    focusManager.clearFocus()
+                    filtered.firstOrNull()?.let(onLaunch)
+                }),
+            )
+        }
+        Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
 
         if (filtered.isEmpty()) {
-            Box(Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.drawer_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = iconSize * 2),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                columns = GridCells.Adaptive(minSize = if (compact) iconSize * 1.7f else iconSize * 2),
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentPadding = PaddingValues(bottom = if (compact) 8.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(filtered, key = { it.key }) { app ->
                     AppTile(
                         app = app,
                         iconSize = iconSize,
+                        compact = compact,
                         editing = editing,
                         // While editing, tapping an icon does nothing (like the iOS jiggle mode).
                         onClick = { if (!editing) onLaunch(app) },
@@ -192,6 +209,7 @@ fun AppDrawerContent(
 private fun AppTile(
     app: CatalogItem,
     iconSize: Dp,
+    compact: Boolean,
     editing: Boolean,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
@@ -218,7 +236,7 @@ private fun AppTile(
                 onLongClick = onLongClick,
                 onLongClickLabel = onLongClick?.let { stringResource(R.string.drawer_uninstall) },
             )
-            .padding(vertical = 12.dp, horizontal = 4.dp),
+            .padding(vertical = if (compact) 6.dp else 12.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.graphicsLayer { rotationZ = angle }) {
@@ -244,12 +262,12 @@ private fun AppTile(
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
         Text(
             text = app.title,
             style = if (iconSize > 56.dp) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
+            maxLines = if (compact) 1 else 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
         )

@@ -28,6 +28,7 @@ import org.opencarproject.launcher.core.model.SceneTheme
 import org.opencarproject.launcher.core.model.SpeedDialStyle
 import org.opencarproject.launcher.core.model.SpeedSource
 import org.opencarproject.launcher.core.model.SpeedUnit
+import org.opencarproject.launcher.core.model.SplitScreenMode
 import org.opencarproject.launcher.core.model.TemperatureUnit
 import org.opencarproject.launcher.core.model.ThemeMode
 import org.opencarproject.launcher.core.model.TimeFormat
@@ -115,6 +116,7 @@ class SettingsDataSource(private val context: Context) {
     private val whatsappAutoReadKey = booleanPreferencesKey("smart_drive_whatsapp_auto_read")
     private val whatsappIncludeGroupsKey = booleanPreferencesKey("smart_drive_whatsapp_include_groups")
     private val notificationMutedAppsKey = stringSetPreferencesKey("smart_drive_muted_notification_apps")
+    private val splitScreenModeKey = stringPreferencesKey("smart_drive_split_screen_mode")
     private val ttsSpeechRateKey = floatPreferencesKey("smart_drive_tts_speech_rate")
     private val autoRestModeKey = booleanPreferencesKey("smart_drive_auto_rest_mode")
     private val restModeTimeoutMinutesKey = intPreferencesKey("smart_drive_rest_mode_timeout_min")
@@ -192,6 +194,7 @@ class SettingsDataSource(private val context: Context) {
             prefs[whatsappAutoReadKey] = next.whatsappAutoRead
             prefs[whatsappIncludeGroupsKey] = next.whatsappIncludeGroups
             prefs[notificationMutedAppsKey] = next.notificationMutedApps
+            prefs[splitScreenModeKey] = next.splitScreenMode.name
             prefs[ttsSpeechRateKey] = next.ttsSpeechRate.coerceIn(TtsSpeechRateRange)
             prefs[autoRestModeKey] = next.autoRestMode
             prefs[restModeTimeoutMinutesKey] = next.restModeTimeoutMinutes.coerceIn(RestModeTimeoutMinutesRange)
@@ -267,6 +270,7 @@ class SettingsDataSource(private val context: Context) {
         whatsappAutoRead = this[whatsappAutoReadKey] ?: true,
         whatsappIncludeGroups = this[whatsappIncludeGroupsKey] ?: false,
         notificationMutedApps = this[notificationMutedAppsKey].orEmpty(),
+        splitScreenMode = enumOr(this[splitScreenModeKey], SplitScreenMode.AUTO),
         ttsSpeechRate = (this[ttsSpeechRateKey] ?: 1.0f).coerceIn(TtsSpeechRateRange),
         autoRestMode = this[autoRestModeKey] ?: true,
         restModeTimeoutMinutes = (this[restModeTimeoutMinutesKey] ?: 2).coerceIn(RestModeTimeoutMinutesRange),

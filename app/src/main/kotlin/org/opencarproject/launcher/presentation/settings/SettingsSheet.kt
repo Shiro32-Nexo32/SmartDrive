@@ -127,6 +127,7 @@ import org.opencarproject.launcher.core.model.SceneTheme
 import org.opencarproject.launcher.core.model.SpeedDialStyle
 import org.opencarproject.launcher.core.model.SpeedSource
 import org.opencarproject.launcher.core.model.SpeedUnit
+import org.opencarproject.launcher.core.model.SplitScreenMode
 import org.opencarproject.launcher.core.model.TemperatureUnit
 import org.opencarproject.launcher.core.model.ThemeMode
 import org.opencarproject.launcher.core.model.TimeFormat
@@ -156,6 +157,7 @@ import org.opencarproject.launcher.presentation.common.VehicleThumbnail
 import org.opencarproject.launcher.presentation.common.rememberAppIcon
 import org.opencarproject.launcher.presentation.update.UpdateNotifier
 import org.opencarproject.launcher.presentation.widget.FloatingIsland
+import org.opencarproject.launcher.split.SmartDriveSplitService
 import kotlin.math.roundToInt
 
 /** Left-rail categories in the two-column landscape Settings screen. */
@@ -490,6 +492,11 @@ private fun SmartDriveCategoryPane(
         )
     }
 
+    SplitScreenDeviceCard(
+        settings = settings,
+        onChange = onChange,
+    )
+
     WhatsAppAndVoiceQuickCard(
         settings = settings,
         onChange = onChange,
@@ -515,6 +522,84 @@ private fun SmartDriveCategoryPane(
                 step = 1,
                 onChange = onRestModeTimeoutChange,
             )
+        }
+    }
+}
+
+@Composable
+private fun SplitScreenDeviceCard(
+    settings: LauncherSettings,
+    onChange: ((LauncherSettings) -> LauncherSettings) -> Unit,
+) {
+    val context = LocalContext.current
+    val inspection = LocalInspectionMode.current
+    var accessibilityEnabled by remember {
+        mutableStateOf(if (inspection) false else SmartDriveSplitService.isEnabled(context))
+    }
+    if (!inspection) {
+        LifecycleResumeEffect(Unit) {
+            accessibilityEnabled = SmartDriveSplitService.isEnabled(context)
+            onPauseOrDispose { }
+        }
+    }
+    val usesXiaomiMode = SmartDriveSplitService.shouldUseXiaomiMode(settings.splitScreenMode)
+
+    SettingsCard(
+        title = stringResource(R.string.settings_card_split_title),
+        subtitle = stringResource(R.string.settings_card_split_desc),
+    ) {
+        Choice(
+            title = stringResource(R.string.settings_split_mode),
+            options = listOf(
+                SplitScreenMode.AUTO to stringResource(R.string.split_mode_auto),
+                SplitScreenMode.STANDARD to stringResource(R.string.split_mode_standard),
+                SplitScreenMode.XIAOMI_HYPEROS to stringResource(R.string.split_mode_xiaomi),
+            ),
+            selected = settings.splitScreenMode,
+            onSelect = { v -> onChange { it.copy(splitScreenMode = v) } },
+        )
+
+        AnimatedVisibility(usesXiaomiMode) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = stringResource(R.string.settings_xiaomi_accessibility_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (accessibilityEnabled) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_xiaomi_accessibility_ok),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                } else {
+                    FilledTonalButton(
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            }
+                        },
+                        modifier = Modifier.height(48.dp),
+                    ) {
+                        Text(stringResource(R.string.settings_xiaomi_accessibility_btn))
+                    }
+                }
+            }
         }
     }
 }

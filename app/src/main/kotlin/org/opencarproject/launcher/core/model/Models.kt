@@ -173,6 +173,8 @@ data class LauncherSettings(
     val whatsappIncludeGroups: Boolean = false,
     /** Package names excluded from automatic TTS notification reading (empty = read all apps). */
     val notificationMutedApps: Set<String> = emptySet(),
+    /** Split-screen launch strategy for Google Maps (AUTO detects Xiaomi/HyperOS automatically). */
+    val splitScreenMode: SplitScreenMode = SplitScreenMode.AUTO,
     /** Text-to-speech playback rate multiplier (1.0 = normal speed). */
     val ttsSpeechRate: Float = 1.0f,
     /** Automatically activates Rest Mode after inactivity when not actively navigating. */

@@ -294,7 +294,8 @@ class VoiceCommandController(
                 showTerminalState(VoicePhase.FEEDBACK, msg, speakText = msg, transcript = topTranscript)
             }
             VoiceCommand.NavigateHome -> {
-                val home = settingsProvider().homeAddress.trim()
+                val currentSettings = settingsProvider()
+                val home = currentSettings.homeAddress.trim()
                 if (home.isEmpty()) {
                     val msg = appContext.getString(R.string.voice_home_not_set)
                     showTerminalState(VoicePhase.ERROR, msg, speakText = msg, transcript = topTranscript)
@@ -302,20 +303,20 @@ class VoiceCommandController(
                     onExitRestMode()
                     val msg = appContext.getString(R.string.voice_confirm_nav_home)
                     showTerminalState(VoicePhase.FEEDBACK, msg, speakText = msg, transcript = topTranscript)
-                    appContext.navigateToDestination(home)
+                    appContext.navigateToDestination(home, currentSettings.splitScreenMode)
                 }
             }
             is VoiceCommand.NavigateTo -> {
                 onExitRestMode()
                 val msg = appContext.getString(R.string.voice_confirm_nav_to, cmd.destination)
                 showTerminalState(VoicePhase.FEEDBACK, msg, speakText = msg, transcript = topTranscript)
-                appContext.navigateToDestination(cmd.destination)
+                appContext.navigateToDestination(cmd.destination, settingsProvider().splitScreenMode)
             }
             is VoiceCommand.SearchPlace -> {
                 onExitRestMode()
                 val msg = appContext.getString(R.string.voice_confirm_search, cmd.query)
                 showTerminalState(VoicePhase.FEEDBACK, msg, speakText = msg, transcript = topTranscript)
-                appContext.searchInMaps(cmd.query)
+                appContext.searchInMaps(cmd.query, settingsProvider().splitScreenMode)
             }
             VoiceCommand.EnterRestMode -> {
                 onEnterRestMode()

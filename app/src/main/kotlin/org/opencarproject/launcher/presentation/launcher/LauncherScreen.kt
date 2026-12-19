@@ -310,11 +310,11 @@ fun LauncherScreen(
                     temperatureUnit = settings.temperatureUnit,
                     onToggleEdit = viewModel::toggleEditMode,
                     onAdd = viewModel::openPanel,
-                    onOpenMaps = { context.openNavigationApp("com.google.android.apps.maps") },
+                    onOpenMaps = { context.openNavigationApp("com.google.android.apps.maps", settings.splitScreenMode) },
                     onGoHome = {
                         val home = settings.homeAddress.trim()
                         if (home.isNotEmpty()) {
-                            context.navigateToDestination(home)
+                            context.navigateToDestination(home, settings.splitScreenMode)
                         } else {
                             settingsOpen = true
                         }

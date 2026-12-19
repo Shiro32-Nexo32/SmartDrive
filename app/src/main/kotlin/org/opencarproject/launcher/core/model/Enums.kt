@@ -278,3 +278,10 @@ enum class VolumePosition { TOP, CENTER, BOTTOM }
 
 /** Size of the launcher's volume indicator. */
 enum class VolumeSize { SMALL, MEDIUM, LARGE }
+
+/** Device adaptation strategy for launching Google Maps in split-screen. */
+enum class SplitScreenMode {
+    AUTO,
+    STANDARD,
+    XIAOMI_HYPEROS,
+}

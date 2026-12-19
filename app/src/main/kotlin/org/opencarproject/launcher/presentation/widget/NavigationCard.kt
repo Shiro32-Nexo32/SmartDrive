@@ -74,10 +74,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.opencarproject.launcher.core.model.SplitScreenMode
 import org.opencarproject.launcher.core.util.dpInt
 import org.opencarproject.launcher.core.util.toBoundedImageBitmap
 import org.opencarproject.launcher.core.util.toImageBitmap
 import org.opencarproject.launcher.data.source.LauncherNotificationListener
+import org.opencarproject.launcher.split.SmartDriveSplitService
 
 /**
  * Navigation module. No map of its own: Google Maps / Waze don't share their route, so
@@ -589,9 +591,13 @@ internal fun Context.installedNavigationApps(): List<NavApp> =
 
 /**
  * Opens the given navigation app in split-screen adjacent mode (`FLAG_ACTIVITY_LAUNCH_ADJACENT`),
- * falling back to full screen if the device or windowing mode rejects adjacent launch.
+ * using Xiaomi HyperOS Accessibility split-screen when [splitMode] resolves to Xiaomi and the
+ * service is enabled, falling back to full screen otherwise.
  */
-internal fun Context.openNavigationApp(packageName: String?) {
+internal fun Context.openNavigationApp(
+    packageName: String?,
+    splitMode: SplitScreenMode = SplitScreenMode.AUTO,
+) {
     fun buildIntent(adjacent: Boolean): Intent {
         val base = packageName?.let { packageManager.getLaunchIntentForPackage(it) }
             ?: Intent(Intent.ACTION_VIEW, "geo:0,0".toUri())
@@ -601,49 +607,70 @@ internal fun Context.openNavigationApp(packageName: String?) {
         }
     }
 
-    runCatching { startActivity(buildIntent(adjacent = true)) }
-        .onFailure {
-            runCatching { startActivity(buildIntent(adjacent = false)) }
-        }
+    launchWithSplitMode(
+        candidates = listOf(buildIntent(adjacent = true), buildIntent(adjacent = false)),
+        splitMode = splitMode,
+    )
 }
 
 private const val GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps"
 
 /**
  * Starts turn-by-turn navigation to [destination] in Google Maps (`google.navigation:q=...`),
- * preferring split-screen adjacent mode (`FLAG_ACTIVITY_LAUNCH_ADJACENT`) and falling back to
- * full-screen or a generic `geo:` query if Google Maps is unavailable.
+ * adapting for Xiaomi HyperOS or standard Android split-screen with full-screen fallback.
  */
-internal fun Context.navigateToDestination(destination: String) {
+internal fun Context.navigateToDestination(
+    destination: String,
+    splitMode: SplitScreenMode = SplitScreenMode.AUTO,
+) {
     val encoded = android.net.Uri.encode(destination.trim())
     val mapsNavUri = "google.navigation:q=$encoded".toUri()
     val geoFallbackUri = "geo:0,0?q=$encoded".toUri()
-    launchMapsUriWithFallback(primaryUri = mapsNavUri, fallbackUri = geoFallbackUri)
+    launchMapsUriWithFallback(primaryUri = mapsNavUri, fallbackUri = geoFallbackUri, splitMode = splitMode)
 }
 
 /**
- * Searches [query] in Google Maps (`geo:0,0?q=...`), preferring split-screen adjacent mode
- * (`FLAG_ACTIVITY_LAUNCH_ADJACENT`) with fallback to normal full-screen launch.
+ * Searches [query] in Google Maps (`geo:0,0?q=...`), adapting for Xiaomi HyperOS or standard
+ * Android split-screen with full-screen fallback.
  */
-internal fun Context.searchInMaps(query: String) {
+internal fun Context.searchInMaps(
+    query: String,
+    splitMode: SplitScreenMode = SplitScreenMode.AUTO,
+) {
     val encoded = android.net.Uri.encode(query.trim())
     val geoUri = "geo:0,0?q=$encoded".toUri()
-    launchMapsUriWithFallback(primaryUri = geoUri, fallbackUri = geoUri)
+    launchMapsUriWithFallback(primaryUri = geoUri, fallbackUri = geoUri, splitMode = splitMode)
 }
 
 private fun Context.launchMapsUriWithFallback(
     primaryUri: android.net.Uri,
     fallbackUri: android.net.Uri,
+    splitMode: SplitScreenMode,
 ) {
     val candidates = buildList {
         add(Intent(Intent.ACTION_VIEW, primaryUri).setPackage(GOOGLE_MAPS_PACKAGE) to true)
         add(Intent(Intent.ACTION_VIEW, primaryUri).setPackage(GOOGLE_MAPS_PACKAGE) to false)
         add(Intent(Intent.ACTION_VIEW, fallbackUri) to true)
         add(Intent(Intent.ACTION_VIEW, fallbackUri) to false)
+    }.map { (intent, adjacent) ->
+        intent.apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (adjacent) addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)
+        }
     }
-    for ((intent, adjacent) in candidates) {
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (adjacent) intent.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)
+    launchWithSplitMode(candidates, splitMode)
+}
+
+private fun Context.launchWithSplitMode(
+    candidates: List<Intent>,
+    splitMode: SplitScreenMode,
+) {
+    if (SmartDriveSplitService.shouldUseXiaomiMode(splitMode) &&
+        SmartDriveSplitService.trySplitAndLaunch(this, candidates)
+    ) {
+        return
+    }
+    for (intent in candidates) {
         if (runCatching { startActivity(intent) }.isSuccess) return
     }
 }

@@ -443,4 +443,14 @@
     <string name="settings_notif_apps_desc">Elige qué aplicaciones puede leer Smart Drive en voz alta al conducir</string>
     <string name="settings_notif_apps_enable_all">Activar todas</string>
     <string name="settings_notif_apps_mute_all">Silenciar todas</string>
+    <string name="settings_card_split_title">Dispositivo y Pantalla dividida</string>
+    <string name="settings_card_split_desc">Adapta cómo se abre Google Maps al lado según la marca del móvil</string>
+    <string name="settings_split_mode">Modo de pantalla dividida</string>
+    <string name="split_mode_auto">Auto</string>
+    <string name="split_mode_standard">Estándar</string>
+    <string name="split_mode_xiaomi">Xiaomi (HyperOS)</string>
+    <string name="settings_xiaomi_accessibility_desc">En Xiaomi HyperOS / Redmi, activa Smart Drive en Accesibilidad para que pueda disparar la pantalla dividida del sistema antes de abrir Google Maps.</string>
+    <string name="settings_xiaomi_accessibility_btn">Activar accesibilidad Smart Drive</string>
+    <string name="settings_xiaomi_accessibility_ok">Accesibilidad Xiaomi para dividir pantalla activa</string>
+    <string name="accessibility_split_service_desc">Activa la pantalla dividida del sistema automáticamente al abrir Google Maps desde Smart Drive (no lee el contenido de la pantalla).</string>
 </resources>

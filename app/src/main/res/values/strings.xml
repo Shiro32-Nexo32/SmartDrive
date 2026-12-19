@@ -466,4 +466,14 @@
     <string name="settings_notif_apps_desc">Choose which apps Smart Drive reads aloud while driving</string>
     <string name="settings_notif_apps_enable_all">Enable all</string>
     <string name="settings_notif_apps_mute_all">Mute all</string>
+    <string name="settings_card_split_title">Device &amp; Split-Screen</string>
+    <string name="settings_card_split_desc">Adapts how Google Maps opens side-by-side on each phone brand</string>
+    <string name="settings_split_mode">Split-screen mode</string>
+    <string name="split_mode_auto">Auto</string>
+    <string name="split_mode_standard">Standard</string>
+    <string name="split_mode_xiaomi">Xiaomi (HyperOS)</string>
+    <string name="settings_xiaomi_accessibility_desc">On Xiaomi HyperOS / Redmi, enable Smart Drive in Accessibility so it can trigger system split-screen before opening Google Maps.</string>
+    <string name="settings_xiaomi_accessibility_btn">Enable Smart Drive Accessibility</string>
+    <string name="settings_xiaomi_accessibility_ok">Xiaomi split-screen accessibility active</string>
+    <string name="accessibility_split_service_desc">Triggers Android split-screen automatically when Smart Drive opens Google Maps (never reads screen content).</string>
 </resources>

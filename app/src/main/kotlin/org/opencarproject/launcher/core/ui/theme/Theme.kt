@@ -41,6 +41,32 @@ private val DarkColors = darkColorScheme(
     outline = Color(0xFF8B9198),
 )
 
+/** Low-glare matte slate DriveDeck-inspired palette with crisp ice-cyan accents. */
+private val MatteDarkColors = darkColorScheme(
+    primary = Color(0xFF7CD4F0),
+    onPrimary = Color(0xFF00344D),
+    primaryContainer = Color(0xFF143547),
+    onPrimaryContainer = Color(0xFFC8F0FF),
+    secondary = Color(0xFF9EB0C2),
+    onSecondary = Color(0xFF182430),
+    secondaryContainer = Color(0xFF1E2A36),
+    onSecondaryContainer = Color(0xFFD6E4F0),
+    tertiary = Color(0xFF9AD0E6),
+    onTertiary = Color(0xFF0E2938),
+    background = Color(0xFF0E141B),
+    onBackground = Color(0xFFE2EBF2),
+    surface = Color(0xFF0E141B),
+    onSurface = Color(0xFFE2EBF2),
+    surfaceVariant = Color(0xFF1E2A36),
+    onSurfaceVariant = Color(0xFF9EB0C2),
+    surfaceContainerLow = Color(0xFF111922),
+    surfaceContainer = Color(0xFF141C25),
+    surfaceContainerHigh = Color(0xFF161F29),
+    surfaceContainerHighest = Color(0xFF1E2A36),
+    outline = Color(0xFF425466),
+    outlineVariant = Color(0xFF263342),
+)
+
 /** Light variant with the same (blue) palette for daytime use. */
 private val LightColors = lightColorScheme(
     primary = Color(0xFF00658F),
@@ -78,12 +104,18 @@ fun ThemeMode.isDark(): Boolean = when (this) {
 fun LauncherTheme(
     themeMode: ThemeMode = ThemeMode.DARK,
     accent: AccentColor = AccentColor.BLUE,
+    matte: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val dark = themeMode.isDark()
     val context = LocalContext.current
-    val base = if (dark) DarkColors else LightColors
+    val base = when {
+        dark && matte -> MatteDarkColors
+        dark -> DarkColors
+        else -> LightColors
+    }
     val scheme = when {
+        matte && dark -> base
         accent == AccentColor.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         accent.hue != null -> base.withAccent(accent.hue, dark)

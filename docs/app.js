@@ -350,18 +350,25 @@
         releasesList.innerHTML = '<div class="card release-loading">Todavía no hay lanzamientos publicados.</div>';
         return;
       }
+      const latestStableIdx = releases.findIndex((r) => !r.prerelease);
       releasesList.innerHTML = releases.map((rel, idx) => {
         const apk = (rel.assets || []).find((a) => a.name && a.name.endsWith('.apk'));
+        const isBeta = Boolean(rel.prerelease);
+        const isLatestStable = idx === latestStableIdx;
         const downloadBtn = apk
-          ? `<a class="btn btn-primary js-apk-download" style="padding:8px 16px;font-size:13px;" href="${escapeHtml(apk.browser_download_url)}">Descargar APK</a>`
+          ? `<a class="btn ${isBeta ? 'btn-outline' : 'btn-primary'} js-apk-download" style="padding:8px 16px;font-size:13px;" href="${escapeHtml(apk.browser_download_url)}">${isBeta ? 'Probar Beta' : 'Descargar APK'}</a>`
           : `<a class="btn btn-outline" style="padding:8px 16px;font-size:13px;" href="${escapeHtml(rel.html_url)}" target="_blank" rel="noopener">Ver en GitHub</a>`;
-        const latestBadge = idx === 0 ? '<span class="release-badge-latest">ÚLTIMA</span>' : '';
+        const badge = isBeta
+          ? '<span class="release-badge-beta">PRUEBA (BETA)</span>'
+          : isLatestStable
+            ? '<span class="release-badge-latest">ESTABLE · ÚLTIMA</span>'
+            : '';
         return `
-          <article class="release-card${idx === 0 ? ' is-latest' : ''}">
+          <article class="release-card${isLatestStable ? ' is-latest' : ''}${isBeta ? ' is-beta' : ''}">
             <div class="release-head">
               <div class="release-meta">
                 <span class="release-tag">${escapeHtml(rel.tag_name)}</span>
-                ${latestBadge}
+                ${badge}
                 <span class="release-date">${escapeHtml(formatDateEs(rel.published_at))}</span>
               </div>
               ${downloadBtn}

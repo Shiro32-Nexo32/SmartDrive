@@ -16,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -29,6 +30,7 @@ import org.opencarproject.launcher.presentation.common.setSystemBarsHidden
 import org.opencarproject.launcher.data.source.MediaSessionSource
 import org.opencarproject.launcher.di.AppContainer
 import org.opencarproject.launcher.presentation.launcher.LauncherScreen
+import org.opencarproject.launcher.presentation.overlay.CarOverlayHud
 import org.opencarproject.launcher.presentation.widget.FloatingIsland
 import org.opencarproject.launcher.presentation.launcher.LauncherViewModel
 import org.opencarproject.launcher.presentation.launcher.LauncherViewModelFactory
@@ -95,18 +97,26 @@ class LauncherActivity : ComponentActivity() {
         Locale.setDefault(locale)
     }
 
+    /** Counter incremented when [CarOverlayHud] requests voice listening on return. */
+    private val voiceTrigger = mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Consumed once so a later relaunch of this same intent doesn't reopen settings.
         val openSettings = intent.getBooleanExtra(EXTRA_OPEN_SETTINGS, false)
         intent.removeExtra(EXTRA_OPEN_SETTINGS)
+        if (intent.getBooleanExtra(CarOverlayHud.EXTRA_START_VOICE, false)) {
+            intent.removeExtra(CarOverlayHud.EXTRA_START_VOICE)
+            voiceTrigger.intValue += 1
+        }
         if (savedInstanceState == null && intent.action == UpdateNotifier.ACTION_UPDATE) UpdateNotifier.installLatest(this)
         setContent {
             val ready by viewModel.ready.collectAsStateWithLifecycle()
             if (!ready) return@setContent
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             val dark = settings.themeMode.isDark()
+            val startVoiceCount by voiceTrigger
 
             // System bar icons legible on the chosen theme (not just the system one).
             LaunchedEffect(dark) {
@@ -117,12 +127,17 @@ class LauncherActivity : ComponentActivity() {
             }
             LaunchedEffect(settings.fullscreen) { window.setSystemBarsHidden(settings.fullscreen) }
 
-            LauncherTheme(themeMode = settings.themeMode, accent = settings.accentColor) {
+            LauncherTheme(
+                themeMode = settings.themeMode,
+                accent = settings.accentColor,
+                matte = settings.matteTheme,
+            ) {
                 CompositionLocalProvider(LocalFullscreen provides settings.fullscreen) {
                     LauncherScreen(
                         viewModel = viewModel,
                         widgetHost = container.widgetHost,
                         initialSettingsOpen = openSettings,
+                        voiceTrigger = startVoiceCount,
                     )
                 }
             }
@@ -179,6 +194,10 @@ class LauncherActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == UpdateNotifier.ACTION_UPDATE) UpdateNotifier.installLatest(this)
+        if (intent.getBooleanExtra(CarOverlayHud.EXTRA_START_VOICE, false)) {
+            intent.removeExtra(CarOverlayHud.EXTRA_START_VOICE)
+            voiceTrigger.intValue += 1
+        }
     }
 
     override fun onStart() {

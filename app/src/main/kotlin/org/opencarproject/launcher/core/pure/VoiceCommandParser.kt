@@ -20,6 +20,11 @@ sealed interface VoiceCommand {
     data object EnterRestMode : VoiceCommand
     data object ExitRestMode : VoiceCommand
 
+    // App launching & overlay HUD
+    data class OpenApp(val query: String) : VoiceCommand
+    data object EnterHudMode : VoiceCommand
+    data object ExitHudMode : VoiceCommand
+
     // Unmatched utterance
     data class Unknown(val rawText: String) : VoiceCommand
 }
@@ -174,6 +179,41 @@ object VoiceCommandParser {
         listOf("buscar"),
     )
 
+    private val ENTER_HUD_COMMANDS = setOf(
+        "modo hud",
+        "activa modo hud",
+        "activar modo hud",
+        "activar overlay",
+        "activa overlay",
+        "pon encima de maps",
+        "encima de maps",
+        "superponer en maps",
+    )
+
+    private val EXIT_HUD_COMMANDS = setOf(
+        "cerrar hud",
+        "cierra hud",
+        "salir de modo hud",
+        "desactiva modo hud",
+        "volver a smart drive",
+    )
+
+    private val OPEN_APP_PREFIXES: List<List<String>> = listOf(
+        listOf("abre", "la", "app", "de"),
+        listOf("abre", "la", "aplicacion", "de"),
+        listOf("abrir", "la", "app", "de"),
+        listOf("abrir", "la", "aplicacion", "de"),
+        listOf("abre", "la", "app"),
+        listOf("abre", "el"),
+        listOf("abre", "la"),
+        listOf("abre"),
+        listOf("abrir"),
+        listOf("inicia"),
+        listOf("iniciar"),
+        listOf("lanza"),
+        listOf("lanzar"),
+    )
+
     /**
      * Evaluates recognition hypotheses ordered by confidence and returns the first recognized
      * command, or [VoiceCommand.Unknown] with the top transcript if none matches.
@@ -195,9 +235,11 @@ object VoiceCommandParser {
         val normWords = rawWords.map(::normalizeToken)
         val normalizedFull = normWords.joinToString(" ")
 
-        // 1. Rest mode (check exit before enter so "salir de modo descanso" never matches enter)
+        // 1. Rest mode & HUD overlay (check exit before enter)
         if (normalizedFull in EXIT_REST_COMMANDS) return VoiceCommand.ExitRestMode
         if (normalizedFull in ENTER_REST_COMMANDS) return VoiceCommand.EnterRestMode
+        if (normalizedFull in EXIT_HUD_COMMANDS) return VoiceCommand.ExitHudMode
+        if (normalizedFull in ENTER_HUD_COMMANDS) return VoiceCommand.EnterHudMode
 
         // 2. Exact media commands
         if (normalizedFull in PLAY_COMMANDS) return VoiceCommand.PlayMusic
@@ -220,6 +262,15 @@ object VoiceCommandParser {
         // 5. Place search ("busca <lugar>")
         extractRemainder(rawWords, normWords, SEARCH_PREFIXES)?.let { (rawQuery, _) ->
             return VoiceCommand.SearchPlace(rawQuery)
+        }
+
+        // 6. Open installed app ("abre YouTube", "abrir Waze", "abre Spotify")
+        extractRemainder(rawWords, normWords, OPEN_APP_PREFIXES)?.let { (rawApp, normApp) ->
+            return if (normApp == "maps" || normApp == "google maps") {
+                VoiceCommand.OpenApp("Google Maps")
+            } else {
+                VoiceCommand.OpenApp(rawApp)
+            }
         }
 
         return VoiceCommand.Unknown(cleaned)

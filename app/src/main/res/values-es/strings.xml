@@ -453,4 +453,60 @@
     <string name="settings_xiaomi_accessibility_btn">Activar accesibilidad Smart Drive</string>
     <string name="settings_xiaomi_accessibility_ok">Accesibilidad Xiaomi para dividir pantalla activa</string>
     <string name="accessibility_split_service_desc">Activa la pantalla dividida del sistema automáticamente al abrir Google Maps desde Smart Drive (no lee el contenido de la pantalla).</string>
+
+    <!-- Smart Drive V2: Cockpit, Orbe de bienvenida, Apps por defecto, HUD y Viaje -->
+    <string name="welcome_orb_prompt">¿Qué tenemos pensado hoy?</string>
+    <string name="welcome_orb_subtitle">Habla tras el saludo o toca para omitir</string>
+    <string name="welcome_orb_dismiss">Omitir</string>
+    <string name="welcome_orb_listening">Escuchando…</string>
+    <string name="voice_confirm_open_app">Abriendo %1$s</string>
+    <string name="voice_app_not_found">No encontré la aplicación %1$s</string>
+    <string name="voice_confirm_hud_on">Activando modo HUD sobre el mapa</string>
+    <string name="voice_confirm_hud_off">Volviendo a Smart Drive</string>
+    <string name="hud_overlay_button">HUD</string>
+    <string name="hud_overlay_open_desc">Abrir navegación con el HUD flotante de Smart Drive</string>
+    <string name="hud_overlay_return">Smart Drive</string>
+    <string name="hud_overlay_close">Cerrar HUD</string>
+    <string name="hud_overlay_permission">Permitir mostrar sobre otras apps</string>
+    <string name="nav_circle_desc">Abrir app de navegación</string>
+    <string name="settings_card_default_apps_title">Aplicaciones por defecto</string>
+    <string name="settings_card_default_apps_desc">Elige qué app de navegación (Google Maps, Waze…) y de música abre Smart Drive</string>
+    <string name="settings_default_nav_app">App de navegación</string>
+    <string name="settings_default_music_app">App de música</string>
+    <string name="settings_app_auto">Automática</string>
+    <string name="settings_auto_open_music">Abrir música al iniciar</string>
+    <string name="settings_auto_open_music_desc">Arranca automáticamente tu reproductor elegido al abrir Smart Drive</string>
+    <string name="settings_voice_greeting">Orbe de bienvenida por voz</string>
+    <string name="settings_voice_greeting_desc">Pregunta «¿Qué tenemos pensado hoy?» al abrir y activa el micrófono automáticamente</string>
+    <string name="settings_hud_overlay">HUD flotante sobre Maps / Waze</string>
+    <string name="settings_hud_overlay_desc">Muestra música y micrófono en mate sobre el navegador (los toques pasan directos al mapa)</string>
+    <string name="settings_matte_theme">Tema mate de cabina</string>
+    <string name="settings_matte_theme_desc">Paleta oscura pizarra mate con acento azul hielo sin reflejos</string>
+    <string name="trip_distance">Viaje</string>
+    <string name="trip_time">Tiempo</string>
+    <string name="trip_avg">Media</string>
+    <string name="trip_max">Máx</string>
+    <string name="trip_speed_unit">km/h</string>
+    <string name="trip_reset">Reiniciar</string>
+    <string name="rail_home">Inicio</string>
+    <string name="rail_map">Mapa</string>
+    <string name="rail_music">Música</string>
+    <string name="rail_rest">Descanso</string>
+    <string name="rail_settings">Ajustes</string>
+
+    <!-- Smart Drive: Modo de prueba (Beta) y volver a estable -->
+    <string name="settings_updates_badge_beta">PRUEBA (BETA)</string>
+    <string name="settings_updates_badge_stable">ESTABLE</string>
+    <string name="settings_updates_try_beta">Actualizar a modo de prueba</string>
+    <string name="settings_updates_try_beta_desc">Prueba las novedades antes de que sean oficiales. Siempre podrás volver a la versión estable.</string>
+    <string name="settings_updates_beta_available">Versión de prueba %1$s disponible</string>
+    <string name="settings_updates_beta_none">No hay ninguna versión de prueba nueva disponible</string>
+    <string name="settings_updates_beta_install">Instalar modo de prueba</string>
+    <string name="settings_updates_beta_already">Ya tienes instalada la última versión de prueba (%1$s)</string>
+    <string name="settings_updates_rollback">Volver a la versión anterior</string>
+    <string name="settings_updates_rollback_title">Volver a la versión estable %1$s</string>
+    <string name="settings_updates_rollback_msg">Android no permite bajar de versión directamente encima de una Beta. Primero descarga la estable %1$s, desinstala Smart Drive (Beta) desde los ajustes de la app e instala el APK descargado.</string>
+    <string name="settings_updates_rollback_download">Descargar estable</string>
+    <string name="settings_updates_rollback_open_settings">Ajustes de la app</string>
+    <string name="settings_updates_rollback_unavailable">No se pudo encontrar la versión estable anterior</string>
 </resources>

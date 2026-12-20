@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -17,10 +18,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.opencarproject.launcher.R
 import org.opencarproject.launcher.audio.AudioCoordinator
 import org.opencarproject.launcher.core.model.LauncherSettings
+import org.opencarproject.launcher.core.pure.AppMatcher
+import org.opencarproject.launcher.core.pure.LaunchableApp
 import org.opencarproject.launcher.core.pure.VoiceCommand
 import org.opencarproject.launcher.core.pure.VoiceCommandParser
 import org.opencarproject.launcher.data.source.MediaSessionSource
+import org.opencarproject.launcher.presentation.LauncherActivity
+import org.opencarproject.launcher.presentation.overlay.CarOverlayHud
 import org.opencarproject.launcher.presentation.widget.navigateToDestination
+import org.opencarproject.launcher.presentation.widget.openNavigationAppFullscreen
 import org.opencarproject.launcher.presentation.widget.searchInMaps
 
 /** Visual lifecycle phase of a single push-to-talk voice command session. */
@@ -303,20 +309,73 @@ class VoiceCommandController(
                     onExitRestMode()
                     val msg = appContext.getString(R.string.voice_confirm_nav_home)
                     showTerminalState(VoicePhase.FEEDBACK, msg, speakText = msg, transcript = topTranscript)
-                    appContext.navigateToDestination(home, currentSettings.splitScreenMode)
+                    appContext.navigateToDestination(
+                        destination = home,
+                        splitMode = currentSettings.splitScreenMode,
+                        preferredPackage = currentSettings.defaultNavigationApp,
+                    )
                 }
             }
             is VoiceCommand.NavigateTo -> {
+                val currentSettings = settingsProvider()
                 onExitRestMode()
                 val msg = appContext.getString(R.string.voice_confirm_nav_to, cmd.destination)
                 showTerminalState(VoicePhase.FEEDBACK, msg, speakText = msg, transcript = topTranscript)
-                appContext.navigateToDestination(cmd.destination, settingsProvider().splitScreenMode)
+                appContext.navigateToDestination(
+                    destination = cmd.destination,
+                    splitMode = currentSettings.splitScreenMode,
+                    preferredPackage = currentSettings.defaultNavigationApp,
+                )
             }
             is VoiceCommand.SearchPlace -> {
+                val currentSettings = settingsProvider()
                 onExitRestMode()
                 val msg = appContext.getString(R.string.voice_confirm_search, cmd.query)
                 showTerminalState(VoicePhase.FEEDBACK, msg, speakText = msg, transcript = topTranscript)
-                appContext.searchInMaps(cmd.query, settingsProvider().splitScreenMode)
+                appContext.searchInMaps(
+                    query = cmd.query,
+                    splitMode = currentSettings.splitScreenMode,
+                    preferredPackage = currentSettings.defaultNavigationApp,
+                )
+            }
+            is VoiceCommand.OpenApp -> {
+                val match = findLaunchableApp(cmd.query)
+                if (match == null) {
+                    val msg = appContext.getString(R.string.voice_app_not_found, cmd.query)
+                    showTerminalState(VoicePhase.ERROR, msg, speakText = msg, transcript = topTranscript)
+                } else {
+                    val launchIntent = appContext.packageManager.getLaunchIntentForPackage(match.packageName)
+                        ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (launchIntent != null && runCatching { appContext.startActivity(launchIntent) }.isSuccess) {
+                        val msg = appContext.getString(R.string.voice_confirm_open_app, match.label)
+                        showTerminalState(VoicePhase.FEEDBACK, msg, speakText = msg, transcript = topTranscript)
+                    } else {
+                        val msg = appContext.getString(R.string.voice_app_not_found, cmd.query)
+                        showTerminalState(VoicePhase.ERROR, msg, speakText = msg, transcript = topTranscript)
+                    }
+                }
+            }
+            VoiceCommand.EnterHudMode -> {
+                val currentSettings = settingsProvider()
+                if (!CarOverlayHud.canDraw(appContext)) {
+                    val msg = appContext.getString(R.string.hud_overlay_permission)
+                    showTerminalState(VoicePhase.ERROR, msg, speakText = msg, transcript = topTranscript)
+                } else {
+                    onExitRestMode()
+                    CarOverlayHud.show(appContext, currentSettings)
+                    val msg = appContext.getString(R.string.voice_confirm_hud_on)
+                    showTerminalState(VoicePhase.FEEDBACK, msg, speakText = msg, transcript = topTranscript)
+                    appContext.openNavigationAppFullscreen(currentSettings.defaultNavigationApp)
+                }
+            }
+            VoiceCommand.ExitHudMode -> {
+                CarOverlayHud.hide(appContext)
+                val msg = appContext.getString(R.string.voice_confirm_hud_off)
+                showTerminalState(VoicePhase.FEEDBACK, msg, speakText = msg, transcript = topTranscript)
+                val intent = Intent(appContext, LauncherActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+                runCatching { appContext.startActivity(intent) }
             }
             VoiceCommand.EnterRestMode -> {
                 onEnterRestMode()
@@ -334,6 +393,23 @@ class VoiceCommandController(
                 showTerminalState(VoicePhase.ERROR, status, speakText = ttsNotice, transcript = cmd.rawText)
             }
         }
+    }
+
+    private fun findLaunchableApp(query: String): LaunchableApp? {
+        val pm = appContext.packageManager
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val resolved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0L))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.queryIntentActivities(intent, 0)
+        }
+        val apps = resolved.mapNotNull { info ->
+            val pkg = info.activityInfo?.packageName ?: return@mapNotNull null
+            val label = info.loadLabel(pm).toString().trim().ifEmpty { pkg }
+            LaunchableApp(packageName = pkg, label = label)
+        }.distinctBy { it.packageName }
+        return AppMatcher.findBestMatch(query, apps)
     }
 
     private fun showTerminalState(

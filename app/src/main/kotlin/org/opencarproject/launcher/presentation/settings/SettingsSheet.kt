@@ -55,7 +55,10 @@ import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Remove
@@ -156,7 +159,9 @@ import org.opencarproject.launcher.presentation.common.SceneThumbnail
 import org.opencarproject.launcher.presentation.common.VehicleThumbnail
 import org.opencarproject.launcher.presentation.common.rememberAppIcon
 import org.opencarproject.launcher.presentation.update.UpdateNotifier
+import org.opencarproject.launcher.presentation.overlay.CarOverlayHud
 import org.opencarproject.launcher.presentation.widget.FloatingIsland
+import org.opencarproject.launcher.presentation.widget.openNavigationAppFullscreen
 import org.opencarproject.launcher.split.SmartDriveSplitService
 import kotlin.math.roundToInt
 
@@ -492,10 +497,24 @@ private fun SmartDriveCategoryPane(
         )
     }
 
+    DefaultAppsAndHudCard(
+        settings = settings,
+        onChange = onChange,
+    )
+
     SplitScreenDeviceCard(
         settings = settings,
         onChange = onChange,
     )
+
+    if (!LocalInspectionMode.current) {
+        SettingsCard(
+            title = stringResource(R.string.settings_updates),
+            subtitle = stringResource(R.string.settings_updates_try_beta_desc),
+        ) {
+            UpdateSettings(settings, onChange)
+        }
+    }
 
     WhatsAppAndVoiceQuickCard(
         settings = settings,
@@ -523,6 +542,205 @@ private fun SmartDriveCategoryPane(
                 onChange = onRestModeTimeoutChange,
             )
         }
+    }
+}
+
+@Composable
+private fun DefaultAppsAndHudCard(
+    settings: LauncherSettings,
+    onChange: ((LauncherSettings) -> LauncherSettings) -> Unit,
+) {
+    val context = LocalContext.current
+    val inspection = LocalInspectionMode.current
+    var canOverlay by remember {
+        mutableStateOf(if (inspection) true else CarOverlayHud.canDraw(context))
+    }
+    if (!inspection) {
+        LifecycleResumeEffect(Unit) {
+            canOverlay = CarOverlayHud.canDraw(context)
+            onPauseOrDispose { }
+        }
+    }
+
+    val navOptions = remember(context, inspection) {
+        val base = listOf(
+            "" to "Auto",
+            "com.google.android.apps.maps" to "Google Maps",
+            "com.waze" to "Waze",
+        )
+        if (inspection) base
+        else base.filter { (pkg, _) ->
+            pkg.isEmpty() || context.packageManager.getLaunchIntentForPackage(pkg) != null
+        }
+    }
+
+    val musicOptions = remember(context, inspection) {
+        val base = listOf(
+            "com.spotify.music" to "Spotify",
+            "com.google.android.apps.youtube.music" to "YT Music",
+            "com.apple.android.music" to "Apple Music",
+        )
+        if (inspection) base
+        else base.filter { (pkg, _) ->
+            pkg == settings.defaultMusicApp || context.packageManager.getLaunchIntentForPackage(pkg) != null
+        }.ifEmpty { listOf("com.spotify.music" to "Spotify") }
+    }
+
+    SettingsCard(
+        title = stringResource(R.string.settings_card_default_apps_title),
+        subtitle = stringResource(R.string.settings_card_default_apps_desc),
+    ) {
+        // Default navigation app selector
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(Icons.Rounded.Navigation, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    text = stringResource(R.string.settings_default_nav_app),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                navOptions.forEach { (pkg, label) ->
+                    val selected = settings.defaultNavigationApp == pkg
+                    Surface(
+                        onClick = { onChange { it.copy(defaultNavigationApp = pkg) } },
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        ),
+                        modifier = Modifier.heightIn(min = 44.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = if (pkg.isEmpty()) stringResource(R.string.settings_app_auto) else label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Default music app selector
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(Icons.Rounded.MusicNote, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    text = stringResource(R.string.settings_default_music_app),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                musicOptions.forEach { (pkg, label) ->
+                    val selected = settings.defaultMusicApp == pkg
+                    Surface(
+                        onClick = { onChange { it.copy(defaultMusicApp = pkg) } },
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        ),
+                        modifier = Modifier.heightIn(min = 44.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        SwitchRow(
+            title = stringResource(R.string.settings_auto_open_music),
+            subtitle = stringResource(R.string.settings_auto_open_music_desc),
+            checked = settings.autoOpenMusicApp,
+        ) { v -> onChange { it.copy(autoOpenMusicApp = v) } }
+
+        SwitchRow(
+            title = stringResource(R.string.settings_voice_greeting),
+            subtitle = stringResource(R.string.settings_voice_greeting_desc),
+            checked = settings.voiceGreetingOnStart,
+        ) { v -> onChange { it.copy(voiceGreetingOnStart = v) } }
+
+        SwitchRow(
+            title = stringResource(R.string.settings_hud_overlay),
+            subtitle = stringResource(R.string.settings_hud_overlay_desc),
+            checked = settings.hudOverlayEnabled,
+        ) { v -> onChange { it.copy(hudOverlayEnabled = v) } }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (!canOverlay) {
+                FilledTonalButton(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:${context.packageName}"),
+                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    },
+                    modifier = Modifier.height(48.dp),
+                ) {
+                    Text(stringResource(R.string.hud_overlay_permission))
+                }
+            } else {
+                FilledTonalButton(
+                    onClick = {
+                        CarOverlayHud.show(context, settings)
+                        context.openNavigationAppFullscreen(settings.defaultNavigationApp)
+                    },
+                    modifier = Modifier.height(48.dp),
+                ) {
+                    Icon(Icons.Rounded.Layers, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.hud_overlay_button))
+                }
+            }
+        }
+
+        SwitchRow(
+            title = stringResource(R.string.settings_matte_theme),
+            subtitle = stringResource(R.string.settings_matte_theme_desc),
+            checked = settings.matteTheme,
+        ) { v -> onChange { it.copy(matteTheme = v) } }
     }
 }
 
@@ -1287,9 +1505,7 @@ private fun PanelAndDockCategoryPane(
                         settings.showAppLabels,
                     ) { v -> onChange { it.copy(showAppLabels = v) } }
 
-                    if (!LocalInspectionMode.current) {
-                        UpdateSettings(settings, onChange)
-                    }
+                    // Updates live prominently in the Smart Drive category.
                 }
             }
         }
@@ -1626,30 +1842,106 @@ private fun UpdateSettings(settings: LauncherSettings, onChange: ((LauncherSetti
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val installed = remember { UpdateSource.currentVersion(context) }
+    val isBeta = remember(installed) { UpdateSource.isBetaInstalled(context) }
     var release by remember { mutableStateOf<AppRelease?>(null) }
+    var rollbackTarget by remember { mutableStateOf<AppRelease?>(null) }
+    var showRollbackDialog by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<Int?>(null) }
+    var statusArg by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var canNotify by remember { mutableStateOf(UpdateNotifier.canNotify(context)) }
     val notifyPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { canNotify = it }
+
+    if (showRollbackDialog) {
+        val target = rollbackTarget
+        if (target != null) {
+            AlertDialog(
+                onDismissRequest = { showRollbackDialog = false },
+                title = { Text(stringResource(R.string.settings_updates_rollback_title, target.version)) },
+                text = { Text(stringResource(R.string.settings_updates_rollback_msg, target.version)) },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(target.apkUrl))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            }
+                        },
+                    ) {
+                        Text(stringResource(R.string.settings_updates_rollback_download))
+                    }
+                },
+                dismissButton = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(
+                            onClick = {
+                                showRollbackDialog = false
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(
+                                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            Uri.parse("package:${context.packageName}"),
+                                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.settings_updates_rollback_open_settings))
+                        }
+                        TextButton(onClick = { showRollbackDialog = false }) {
+                            Text(stringResource(R.string.close))
+                        }
+                    }
+                },
+            )
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(stringResource(R.string.settings_updates), style = MaterialTheme.typography.titleMedium)
-        Column {
-            Text(stringResource(R.string.settings_updates_version, installed), style = MaterialTheme.typography.bodyLarge)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(stringResource(R.string.settings_updates_version, installed), style = MaterialTheme.typography.bodyLarge)
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (isBeta) Color(0xFF38BDF8).copy(alpha = 0.18f) else MaterialTheme.colorScheme.primaryContainer,
+                ) {
+                    Text(
+                        text = stringResource(if (isBeta) R.string.settings_updates_badge_beta else R.string.settings_updates_badge_stable),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isBeta) Color(0xFF7CD4F0) else MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
             Text(
                 stringResource(R.string.settings_updates_keep),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+
+        // Row 1: Stable check & Beta test mode button
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             FilledTonalButton(
                 enabled = !busy,
                 onClick = {
                     busy = true
                     status = R.string.settings_updates_checking
+                    statusArg = ""
                     scope.launch {
                         val latest = UpdateSource.latest()
                         release = latest?.takeIf { AppVersion.isNewer(it.version, installed) }
+                        statusArg = release?.version.orEmpty()
                         status = when {
                             latest == null -> R.string.settings_updates_error
                             release != null -> R.string.settings_updates_available
@@ -1660,22 +1952,91 @@ private fun UpdateSettings(settings: LauncherSettings, onChange: ((LauncherSetti
                 },
                 modifier = Modifier.height(48.dp),
             ) { Text(stringResource(R.string.settings_updates_check)) }
-            release?.let { r ->
-                Button(
+
+            FilledTonalButton(
+                enabled = !busy,
+                onClick = {
+                    busy = true
+                    status = R.string.settings_updates_checking
+                    statusArg = ""
+                    scope.launch {
+                        val beta = UpdateSource.latestBeta()
+                        when {
+                            beta == null -> {
+                                release = null
+                                status = R.string.settings_updates_beta_none
+                            }
+                            beta.version == installed -> {
+                                release = null
+                                statusArg = beta.version
+                                status = R.string.settings_updates_beta_already
+                            }
+                            else -> {
+                                release = beta
+                                statusArg = beta.version
+                                status = R.string.settings_updates_beta_available
+                            }
+                        }
+                        busy = false
+                    }
+                },
+                modifier = Modifier.height(48.dp),
+            ) { Text(stringResource(R.string.settings_updates_try_beta)) }
+
+            if (isBeta) {
+                FilledTonalButton(
                     enabled = !busy,
                     onClick = {
                         busy = true
-                        status = R.string.settings_updates_downloading
+                        status = R.string.settings_updates_checking
+                        statusArg = ""
                         scope.launch {
-                            if (!UpdateSource.install(context, r)) status = R.string.settings_updates_error
+                            val stable = UpdateSource.latest()
+                            if (stable == null) {
+                                status = R.string.settings_updates_rollback_unavailable
+                            } else if (AppVersion.isNewer(stable.version, installed)) {
+                                // Promoted to official newer version: install in-place
+                                release = stable
+                                statusArg = stable.version
+                                status = R.string.settings_updates_available
+                            } else {
+                                rollbackTarget = stable
+                                showRollbackDialog = true
+                                status = null
+                            }
                             busy = false
                         }
                     },
                     modifier = Modifier.height(48.dp),
-                ) { Text(stringResource(R.string.settings_updates_install)) }
+                ) { Text(stringResource(R.string.settings_updates_rollback)) }
             }
         }
-        status?.let { Text(stringResource(it, release?.version.orEmpty()), style = MaterialTheme.typography.bodyMedium) }
+
+        // Install button for whichever release (stable or beta) is ready
+        release?.let { r ->
+            Button(
+                enabled = !busy,
+                onClick = {
+                    busy = true
+                    status = R.string.settings_updates_downloading
+                    scope.launch {
+                        if (!UpdateSource.install(context, r)) status = R.string.settings_updates_error
+                        busy = false
+                    }
+                },
+                modifier = Modifier.height(48.dp),
+            ) {
+                Text(
+                    stringResource(
+                        if (r.isPrerelease) R.string.settings_updates_beta_install else R.string.settings_updates_install,
+                    ),
+                )
+            }
+        }
+
+        status?.let {
+            Text(stringResource(it, statusArg), style = MaterialTheme.typography.bodyMedium)
+        }
         SwitchRow(
             stringResource(R.string.settings_updates_notify),
             stringResource(R.string.settings_updates_notify_desc),

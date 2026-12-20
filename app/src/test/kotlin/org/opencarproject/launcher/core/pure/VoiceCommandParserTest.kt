@@ -81,6 +81,18 @@ class VoiceCommandParserTest {
     }
 
     @Test
+    fun parsesOpenAppAndHudModeCommands() {
+        assertEquals(VoiceCommand.OpenApp("YouTube"), VoiceCommandParser.parse("abre YouTube"))
+        assertEquals(VoiceCommand.OpenApp("Waze"), VoiceCommandParser.parse("abrir Waze"))
+        assertEquals(VoiceCommand.OpenApp("Spotify"), VoiceCommandParser.parse("abre la app de Spotify"))
+        assertEquals(VoiceCommand.OpenApp("Google Maps"), VoiceCommandParser.parse("abre maps"))
+        assertEquals(VoiceCommand.EnterHudMode, VoiceCommandParser.parse("modo hud"))
+        assertEquals(VoiceCommand.EnterHudMode, VoiceCommandParser.parse("activa modo HUD"))
+        assertEquals(VoiceCommand.ExitHudMode, VoiceCommandParser.parse("cerrar hud"))
+        assertEquals(VoiceCommand.ExitHudMode, VoiceCommandParser.parse("volver a Smart Drive"))
+    }
+
+    @Test
     fun emptyOrIncompleteDestinationReturnsUnknown() {
         assertEquals(VoiceCommand.Unknown(""), VoiceCommandParser.parse("   "))
         assertTrue(VoiceCommandParser.parse("llévame a") is VoiceCommand.Unknown)

@@ -90,6 +90,8 @@ import org.opencarproject.launcher.split.SmartDriveSplitService
 fun NavigationCard(
     modifier: Modifier = Modifier,
     homeAddress: String = "",
+    preferredPackage: String = "",
+    splitMode: SplitScreenMode = SplitScreenMode.AUTO,
     onConfigureHome: () -> Unit = {},
 ) {
     val navigation by LauncherNotificationListener.navigation.collectAsStateWithLifecycle()
@@ -105,6 +107,8 @@ fun NavigationCard(
         } else {
             NavigateIdleView(
                 homeAddress = homeAddress,
+                preferredPackage = preferredPackage,
+                splitMode = splitMode,
                 onConfigureHome = onConfigureHome,
             )
         }
@@ -239,20 +243,31 @@ private fun GuidanceContent(sbn: StatusBarNotification) {
 @Composable
 private fun NavigateIdleView(
     homeAddress: String,
+    preferredPackage: String,
+    splitMode: SplitScreenMode,
     onConfigureHome: () -> Unit,
 ) {
     val context = LocalContext.current
-    val app = remember { context.defaultNavigationApp() }
+    val app = remember(preferredPackage) { context.defaultNavigationApp(preferredPackage) }
     val trimmedHome = homeAddress.trim()
 
     NavigationIdleCardContent(
         appName = app?.label,
         appIcon = app?.icon,
         homeAddress = trimmedHome,
-        onOpenMaps = { context.openNavigationApp(app?.packageName ?: GOOGLE_MAPS_PACKAGE) },
+        onOpenMaps = {
+            context.openNavigationApp(
+                packageName = preferredPackage.ifBlank { app?.packageName ?: GOOGLE_MAPS_PACKAGE },
+                splitMode = splitMode,
+            )
+        },
         onNavigateHome = {
             if (trimmedHome.isNotEmpty()) {
-                context.navigateToDestination(trimmedHome)
+                context.navigateToDestination(
+                    destination = trimmedHome,
+                    splitMode = splitMode,
+                    preferredPackage = preferredPackage,
+                )
             } else {
                 onConfigureHome()
             }
@@ -574,8 +589,12 @@ private fun Context.appLabelAndIcon(packageName: String): NavApp? = runCatching 
  * if they chose none (Android would resolve to the chooser), the first installed one from
  * [LauncherNotificationListener.NAVIGATION_PACKAGES].
  */
-internal fun Context.defaultNavigationApp(): NavApp? {
+internal fun Context.defaultNavigationApp(preferredPackage: String = ""): NavApp? {
     val pm = packageManager
+    val preferred = preferredPackage.trim().takeIf {
+        it.isNotEmpty() && pm.getLaunchIntentForPackage(it) != null
+    }
+    if (preferred != null) return appLabelAndIcon(preferred)
     val chosen = pm.resolveActivity(Intent(Intent.ACTION_VIEW, "geo:0,0".toUri()), PackageManager.MATCH_DEFAULT_ONLY)
         ?.activityInfo?.packageName
         ?.takeIf { it != "android" && pm.getLaunchIntentForPackage(it) != null }
@@ -598,8 +617,9 @@ internal fun Context.openNavigationApp(
     packageName: String?,
     splitMode: SplitScreenMode = SplitScreenMode.AUTO,
 ) {
+    val resolvedPkg = packageName?.takeIf { it.isNotBlank() } ?: defaultNavigationApp()?.packageName
     fun buildIntent(adjacent: Boolean): Intent {
-        val base = packageName?.let { packageManager.getLaunchIntentForPackage(it) }
+        val base = resolvedPkg?.let { packageManager.getLaunchIntentForPackage(it) }
             ?: Intent(Intent.ACTION_VIEW, "geo:0,0".toUri())
         return base.apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -613,43 +633,79 @@ internal fun Context.openNavigationApp(
     )
 }
 
+/** Opens the preferred navigation app directly fullscreen (ideal underneath [CarOverlayHud]). */
+internal fun Context.openNavigationAppFullscreen(preferredPackage: String = "") {
+    val pkg = preferredPackage.trim().ifEmpty { defaultNavigationApp()?.packageName ?: GOOGLE_MAPS_PACKAGE }
+    val intent = (packageManager.getLaunchIntentForPackage(pkg)
+        ?: Intent(Intent.ACTION_VIEW, "geo:0,0".toUri())).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    runCatching { startActivity(intent) }
+}
+
 private const val GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps"
+private const val WAZE_PACKAGE = "com.waze"
 
 /**
- * Starts turn-by-turn navigation to [destination] in Google Maps (`google.navigation:q=...`),
- * adapting for Xiaomi HyperOS or standard Android split-screen with full-screen fallback.
+ * Starts turn-by-turn navigation to [destination] in the preferred navigation app (Waze or
+ * Google Maps), adapting for Xiaomi HyperOS or standard Android split-screen with fallback.
  */
 internal fun Context.navigateToDestination(
     destination: String,
     splitMode: SplitScreenMode = SplitScreenMode.AUTO,
+    preferredPackage: String = "",
 ) {
     val encoded = android.net.Uri.encode(destination.trim())
-    val mapsNavUri = "google.navigation:q=$encoded".toUri()
+    val targetPkg = preferredPackage.trim().ifEmpty { defaultNavigationApp()?.packageName ?: GOOGLE_MAPS_PACKAGE }
+    val primaryUri = if (targetPkg == WAZE_PACKAGE) {
+        "waze://?q=$encoded&navigate=yes".toUri()
+    } else {
+        "google.navigation:q=$encoded".toUri()
+    }
     val geoFallbackUri = "geo:0,0?q=$encoded".toUri()
-    launchMapsUriWithFallback(primaryUri = mapsNavUri, fallbackUri = geoFallbackUri, splitMode = splitMode)
+    launchMapsUriWithFallback(
+        primaryUri = primaryUri,
+        fallbackUri = geoFallbackUri,
+        targetPackage = targetPkg,
+        splitMode = splitMode,
+    )
 }
 
 /**
- * Searches [query] in Google Maps (`geo:0,0?q=...`), adapting for Xiaomi HyperOS or standard
- * Android split-screen with full-screen fallback.
+ * Searches [query] in the preferred navigation app (`geo:0,0?q=...` / Waze search URI),
+ * adapting for Xiaomi HyperOS or standard Android split-screen with full-screen fallback.
  */
 internal fun Context.searchInMaps(
     query: String,
     splitMode: SplitScreenMode = SplitScreenMode.AUTO,
+    preferredPackage: String = "",
 ) {
     val encoded = android.net.Uri.encode(query.trim())
-    val geoUri = "geo:0,0?q=$encoded".toUri()
-    launchMapsUriWithFallback(primaryUri = geoUri, fallbackUri = geoUri, splitMode = splitMode)
+    val targetPkg = preferredPackage.trim().ifEmpty { defaultNavigationApp()?.packageName ?: GOOGLE_MAPS_PACKAGE }
+    val geoUri = if (targetPkg == WAZE_PACKAGE) {
+        "waze://?q=$encoded".toUri()
+    } else {
+        "geo:0,0?q=$encoded".toUri()
+    }
+    launchMapsUriWithFallback(
+        primaryUri = geoUri,
+        fallbackUri = "geo:0,0?q=$encoded".toUri(),
+        targetPackage = targetPkg,
+        splitMode = splitMode,
+    )
 }
 
 private fun Context.launchMapsUriWithFallback(
     primaryUri: android.net.Uri,
     fallbackUri: android.net.Uri,
+    targetPackage: String,
     splitMode: SplitScreenMode,
 ) {
     val candidates = buildList {
-        add(Intent(Intent.ACTION_VIEW, primaryUri).setPackage(GOOGLE_MAPS_PACKAGE) to true)
-        add(Intent(Intent.ACTION_VIEW, primaryUri).setPackage(GOOGLE_MAPS_PACKAGE) to false)
+        add(Intent(Intent.ACTION_VIEW, primaryUri).setPackage(targetPackage) to true)
+        add(Intent(Intent.ACTION_VIEW, primaryUri).setPackage(targetPackage) to false)
+        add(Intent(Intent.ACTION_VIEW, fallbackUri).setPackage(targetPackage) to true)
+        add(Intent(Intent.ACTION_VIEW, fallbackUri).setPackage(targetPackage) to false)
         add(Intent(Intent.ACTION_VIEW, fallbackUri) to true)
         add(Intent(Intent.ACTION_VIEW, fallbackUri) to false)
     }.map { (intent, adjacent) ->

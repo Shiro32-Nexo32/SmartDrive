@@ -476,4 +476,60 @@
     <string name="settings_xiaomi_accessibility_btn">Enable Smart Drive Accessibility</string>
     <string name="settings_xiaomi_accessibility_ok">Xiaomi split-screen accessibility active</string>
     <string name="accessibility_split_service_desc">Triggers Android split-screen automatically when Smart Drive opens Google Maps (never reads screen content).</string>
+
+    <!-- Smart Drive V2: Cockpit, Welcome Orb, Default Apps, HUD Overlay & Trip Stats -->
+    <string name="welcome_orb_prompt">¿Qué tenemos pensado hoy?</string>
+    <string name="welcome_orb_subtitle">Tap to speak or dismiss</string>
+    <string name="welcome_orb_dismiss">Skip</string>
+    <string name="welcome_orb_listening">Listening…</string>
+    <string name="voice_confirm_open_app">Abriendo %1$s</string>
+    <string name="voice_app_not_found">No encontré la aplicación %1$s</string>
+    <string name="voice_confirm_hud_on">Activando modo HUD sobre el mapa</string>
+    <string name="voice_confirm_hud_off">Volviendo a Smart Drive</string>
+    <string name="hud_overlay_button">HUD</string>
+    <string name="hud_overlay_open_desc">Open navigation with Smart Drive floating HUD</string>
+    <string name="hud_overlay_return">Smart Drive</string>
+    <string name="hud_overlay_close">Close HUD</string>
+    <string name="hud_overlay_permission">Grant overlay permission</string>
+    <string name="nav_circle_desc">Open navigation app</string>
+    <string name="settings_card_default_apps_title">Default apps</string>
+    <string name="settings_card_default_apps_desc">Choose which navigation and music apps Smart Drive opens automatically</string>
+    <string name="settings_default_nav_app">Navigation app</string>
+    <string name="settings_default_music_app">Music app</string>
+    <string name="settings_app_auto">Automatic</string>
+    <string name="settings_auto_open_music">Open music app on start</string>
+    <string name="settings_auto_open_music_desc">Wakes up your music player automatically when launching Smart Drive</string>
+    <string name="settings_voice_greeting">Greeting orb on start</string>
+    <string name="settings_voice_greeting_desc">Greets with \"¿Qué tenemos pensado hoy?\" and opens the microphone automatically</string>
+    <string name="settings_hud_overlay">Floating HUD over Maps / Waze</string>
+    <string name="settings_hud_overlay_desc">Floats compact matte music &amp; voice controls on top of your navigation app (touches pass through to the map)</string>
+    <string name="settings_matte_theme">Matte cockpit theme</string>
+    <string name="settings_matte_theme_desc">Low-glare matte slate palette with ice-cyan accents</string>
+    <string name="trip_distance">Trip</string>
+    <string name="trip_time">Time</string>
+    <string name="trip_avg">Avg</string>
+    <string name="trip_max">Max</string>
+    <string name="trip_speed_unit">km/h</string>
+    <string name="trip_reset">Reset</string>
+    <string name="rail_home">Home</string>
+    <string name="rail_map">Map</string>
+    <string name="rail_music">Music</string>
+    <string name="rail_rest">Rest</string>
+    <string name="rail_settings">Settings</string>
+
+    <!-- Smart Drive: Beta channel & rollback -->
+    <string name="settings_updates_badge_beta">BETA</string>
+    <string name="settings_updates_badge_stable">STABLE</string>
+    <string name="settings_updates_try_beta">Update to test mode</string>
+    <string name="settings_updates_try_beta_desc">Try upcoming features before they go official. You can revert to stable anytime.</string>
+    <string name="settings_updates_beta_available">Test version %1$s is available</string>
+    <string name="settings_updates_beta_none">No new test version is available</string>
+    <string name="settings_updates_beta_install">Install test version</string>
+    <string name="settings_updates_beta_already">You already have the latest test version (%1$s)</string>
+    <string name="settings_updates_rollback">Return to previous version</string>
+    <string name="settings_updates_rollback_title">Return to stable version %1$s</string>
+    <string name="settings_updates_rollback_msg">Android does not allow downgrading directly over a Beta build. Download stable %1$s first, uninstall the Beta in app settings, then install the downloaded APK.</string>
+    <string name="settings_updates_rollback_download">Download stable</string>
+    <string name="settings_updates_rollback_open_settings">App settings</string>
+    <string name="settings_updates_rollback_unavailable">Could not find the previous stable version</string>
 </resources>

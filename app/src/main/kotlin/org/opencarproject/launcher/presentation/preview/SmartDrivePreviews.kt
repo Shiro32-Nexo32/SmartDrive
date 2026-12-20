@@ -46,6 +46,7 @@ import org.opencarproject.launcher.presentation.restmode.RestModeContent
 import org.opencarproject.launcher.presentation.settings.SettingsTwoPaneContent
 import org.opencarproject.launcher.presentation.voice.VoiceMicButton
 import org.opencarproject.launcher.presentation.voice.VoiceStatusBanner
+import org.opencarproject.launcher.presentation.voice.WelcomeAssistantOrbContent
 import org.opencarproject.launcher.presentation.widget.MediaPlayerCardSurface
 import org.opencarproject.launcher.voice.VoicePhase
 import org.opencarproject.launcher.voice.VoiceUiState
@@ -181,6 +182,26 @@ private fun SmartDriveVoiceListeningPreview() {
                 statusText = "Escuchando…",
                 transcript = "Llévame a Plaza de España",
             ),
+        )
+    }
+}
+
+/**
+ * 5) V2 Welcome Assistant Orb Preview (matte slate theme).
+ */
+@Preview(
+    name = "5. Smart Drive V2 — Orbe de Bienvenida",
+    widthDp = 890,
+    heightDp = 412,
+    showBackground = true,
+)
+@Composable
+private fun SmartDriveWelcomeOrbPreview() {
+    LauncherTheme(themeMode = ThemeMode.DARK, matte = true) {
+        WelcomeAssistantOrbContent(
+            voiceState = VoiceUiState(phase = VoicePhase.LISTENING, transcript = "Abre YouTube"),
+            onOrbClick = {},
+            onDismiss = {},
         )
     }
 }

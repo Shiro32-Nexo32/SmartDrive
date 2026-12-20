@@ -5,6 +5,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import org.opencarproject.launcher.audio.AudioCoordinator
 import org.opencarproject.launcher.data.source.SettingsDataSource
+import org.opencarproject.launcher.presentation.overlay.CarOverlayHud
 import org.opencarproject.launcher.presentation.update.UpdateNotifier
 import org.opencarproject.launcher.presentation.widget.VolumeOverlay
 import org.opencarproject.launcher.presentation.widget.FloatingIsland
@@ -23,6 +24,7 @@ class LauncherApp : Application() {
             AudioCoordinator.apply(this@LauncherApp, it)
             WhatsAppReader.apply(it)
             FloatingIsland.apply(this@LauncherApp, it)
+            CarOverlayHud.updateSettings(it)
             MusicLevels.apply(it)
             VolumeOverlay.apply(this@LauncherApp, it)
             UpdateNotifier.apply(this@LauncherApp, it)

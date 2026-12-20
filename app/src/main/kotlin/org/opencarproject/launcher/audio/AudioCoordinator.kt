@@ -32,6 +32,7 @@ object AudioCoordinator {
         val id: String,
         val text: String,
         val focusGain: Int,
+        val onComplete: (() -> Unit)? = null,
     )
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -45,6 +46,7 @@ object AudioCoordinator {
     private var ttsReady = false
     private var speechRate: Float = 1.0f
     private var currentUtteranceId: String? = null
+    private var currentOnComplete: (() -> Unit)? = null
 
     private var speechFocusRequest: AudioFocusRequest? = null
     private var listeningFocusRequest: AudioFocusRequest? = null
@@ -80,9 +82,13 @@ object AudioCoordinator {
         context: Context,
         text: String,
         focusGain: Int = AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
+        onComplete: (() -> Unit)? = null,
     ) {
         val cleaned = text.trim()
-        if (cleaned.isEmpty()) return
+        if (cleaned.isEmpty()) {
+            onComplete?.let { runOnMain(it) }
+            return
+        }
         val app = context.applicationContext
         runOnMain {
             appContext = app
@@ -93,7 +99,14 @@ object AudioCoordinator {
                 queue.removeFirst()
             }
             val id = "sd-utt-${utteranceCounter.incrementAndGet()}"
-            queue.addLast(QueuedUtterance(id = id, text = cleaned, focusGain = focusGain))
+            queue.addLast(
+                QueuedUtterance(
+                    id = id,
+                    text = cleaned,
+                    focusGain = focusGain,
+                    onComplete = onComplete,
+                ),
+            )
             ensureTtsInitialized(app)
             if (ttsReady && currentUtteranceId == null) {
                 drainNext()
@@ -106,6 +119,7 @@ object AudioCoordinator {
         runOnMain {
             queue.clear()
             currentUtteranceId = null
+            currentOnComplete = null
             runCatching { tts?.stop() }
             abandonSpeechFocus()
         }
@@ -153,8 +167,15 @@ object AudioCoordinator {
                 } else {
                     Log.w(TAG, "TextToSpeech initialization failed with status=$status")
                     ttsReady = false
+                    val callbacks = buildList {
+                        currentOnComplete?.let(::add)
+                        queue.mapNotNullTo(this) { it.onComplete }
+                    }
+                    currentUtteranceId = null
+                    currentOnComplete = null
                     queue.clear()
                     abandonSpeechFocus()
+                    callbacks.forEach { it.invoke() }
                 }
             }
         }
@@ -196,7 +217,10 @@ object AudioCoordinator {
     private fun onUtteranceFinished(utteranceId: String?) {
         runOnMain {
             if (utteranceId == null || currentUtteranceId == utteranceId) {
+                val callback = currentOnComplete
                 currentUtteranceId = null
+                currentOnComplete = null
+                callback?.invoke()
                 drainNext()
             }
         }
@@ -208,18 +232,23 @@ object AudioCoordinator {
         val next = queue.removeFirstOrNull()
         if (next == null) {
             currentUtteranceId = null
+            currentOnComplete = null
             abandonSpeechFocus()
             return
         }
         requestSpeechFocus(next.focusGain)
         currentUtteranceId = next.id
+        currentOnComplete = next.onComplete
         engine.setSpeechRate(speechRate)
         val result = runCatching {
             engine.speak(next.text, TextToSpeech.QUEUE_FLUSH, null, next.id)
         }.getOrDefault(TextToSpeech.ERROR)
         if (result == TextToSpeech.ERROR) {
             Log.w(TAG, "TTS speak call returned ERROR")
+            val callback = currentOnComplete
             currentUtteranceId = null
+            currentOnComplete = null
+            callback?.invoke()
             drainNext()
         }
     }

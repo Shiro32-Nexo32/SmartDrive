@@ -4,7 +4,11 @@ import org.opencarproject.launcher.presentation.common.rememberAmbientFloat
 import org.opencarproject.launcher.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import android.view.KeyEvent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
@@ -26,7 +30,10 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
@@ -54,6 +61,9 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Check
@@ -81,20 +91,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import java.util.Locale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.opencarproject.launcher.core.model.AppMenuStyle
 import org.opencarproject.launcher.core.model.BackgroundStyle
@@ -111,6 +127,7 @@ import org.opencarproject.launcher.core.model.WeatherPosition
 import org.opencarproject.launcher.core.pure.IslandGap
 import org.opencarproject.launcher.core.pure.RestModePolicy
 import org.opencarproject.launcher.core.pure.SpeedUnits
+import org.opencarproject.launcher.core.pure.TripStatsTracker
 import org.opencarproject.launcher.core.model.PanelState
 import org.opencarproject.launcher.core.ui.theme.Dimens
 import org.opencarproject.launcher.data.widget.LauncherAppWidgetHost
@@ -120,6 +137,8 @@ import org.opencarproject.launcher.presentation.common.slotWidth
 import org.opencarproject.launcher.presentation.common.SpeedScene
 import org.opencarproject.launcher.presentation.common.StandaloneSpeedometer
 import org.opencarproject.launcher.presentation.common.WeatherIndicator
+import org.opencarproject.launcher.presentation.common.rememberVehicleSpeed
+import org.opencarproject.launcher.presentation.overlay.CarOverlayHud
 import org.opencarproject.launcher.data.source.LauncherNotificationListener
 import org.opencarproject.launcher.data.source.MediaSessionSource
 import org.opencarproject.launcher.presentation.drawer.AppDrawerSheet
@@ -137,8 +156,10 @@ import org.opencarproject.launcher.data.source.ClimateSource
 import org.opencarproject.launcher.presentation.restmode.RestModeScreen
 import org.opencarproject.launcher.presentation.voice.VoiceMicButton
 import org.opencarproject.launcher.presentation.voice.VoiceStatusBanner
+import org.opencarproject.launcher.presentation.voice.WelcomeAssistantOrb
 import org.opencarproject.launcher.presentation.widget.navigateToDestination
 import org.opencarproject.launcher.presentation.widget.openNavigationApp
+import org.opencarproject.launcher.presentation.widget.openNavigationAppFullscreen
 import org.opencarproject.launcher.voice.VoiceCommandController
 import org.opencarproject.launcher.voice.VoicePhase
 import kotlinx.coroutines.delay
@@ -153,6 +174,7 @@ fun LauncherScreen(
     viewModel: LauncherViewModel,
     widgetHost: LauncherAppWidgetHost?,
     initialSettingsOpen: Boolean = false,
+    voiceTrigger: Int = 0,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var drawerOpen by rememberSaveable { mutableStateOf(false) }
@@ -197,7 +219,51 @@ fun LauncherScreen(
     }
     val voiceState by voiceController.state.collectAsStateWithLifecycle()
 
-    val hasModalOpen = settingsOpen || drawerOpen || dockPickerSide != null || state.panelState == PanelState.OPEN
+    // Trigger voice listening when returning from CarOverlayHud's microphone orb.
+    var lastHandledVoiceTrigger by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(voiceTrigger) {
+        if (voiceTrigger > lastHandledVoiceTrigger) {
+            lastHandledVoiceTrigger = voiceTrigger
+            if (voiceController.hasAudioPermission()) {
+                voiceController.startListening()
+            }
+        }
+    }
+
+    // Wake up default music player once per session when autoOpenMusicApp is enabled.
+    var autoMusicAttempted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(settings.autoOpenMusicApp, settings.defaultMusicApp) {
+        if (!autoMusicAttempted && settings.autoOpenMusicApp && settings.defaultMusicApp.isNotBlank()) {
+            autoMusicAttempted = true
+            wakeMusicApp(appContext, settings.defaultMusicApp)
+        }
+    }
+
+    // Show the light-blue voice greeting orb once per session if enabled.
+    var welcomeOrbShownOnce by rememberSaveable { mutableStateOf(false) }
+    var welcomeOrbVisible by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(settings.voiceGreetingOnStart) {
+        if (!welcomeOrbShownOnce && settings.voiceGreetingOnStart && !initialSettingsOpen) {
+            welcomeOrbShownOnce = true
+            welcomeOrbVisible = true
+        }
+    }
+
+    // In-memory trip stats tracker fed by the active vehicle speed source.
+    val tripTracker = remember { TripStatsTracker() }
+    val vehicleSpeed = rememberVehicleSpeed(settings.speedSource)
+    var tripSnapshot by remember { mutableStateOf(tripTracker.snapshot(System.currentTimeMillis())) }
+    LaunchedEffect(vehicleSpeed.rawKmh) {
+        tripSnapshot = tripTracker.recordSpeed(vehicleSpeed.rawKmh, System.currentTimeMillis())
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1_000L)
+            tripSnapshot = tripTracker.snapshot(System.currentTimeMillis())
+        }
+    }
+
+    val hasModalOpen = settingsOpen || drawerOpen || dockPickerSide != null || state.panelState == PanelState.OPEN || welcomeOrbVisible
     val canAutoRest = RestModePolicy.shouldScheduleAutoRest(
         autoRestEnabled = settings.autoRestMode,
         isRestModeActive = restModeActive,
@@ -248,9 +314,19 @@ fun LauncherScreen(
     // Decorative loops tick together on one low-rate clock (see AmbientClock).
     AmbientClockEffect(smooth = settings.smoothAnimations)
 
-    LauncherBackground(settings.background, particles = settings.gradientParticles)
+    if (settings.matteTheme) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+    } else {
+        LauncherBackground(settings.background, particles = settings.gradientParticles)
+    }
     Scaffold(
-        containerColor = if (settings.background == BackgroundStyle.SOLID) settings.backgroundColor?.let(::Color) ?: MaterialTheme.colorScheme.surface else Color.Transparent,
+        containerColor = if (settings.matteTheme) {
+            Color.Transparent
+        } else if (settings.background == BackgroundStyle.SOLID) {
+            settings.backgroundColor?.let(::Color) ?: MaterialTheme.colorScheme.surface
+        } else {
+            Color.Transparent
+        },
         // With a transparent background Material doesn't know which content color to use: it is set to the theme's.
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) { padding ->
@@ -286,7 +362,37 @@ fun LauncherScreen(
             scope.launch { pagerState.animateScrollToPage(HOME_PAGE) }
         }
 
-        Box(
+        val openNavApp: () -> Unit = {
+            context.openNavigationApp(
+                packageName = settings.defaultNavigationApp.ifBlank { null },
+                splitMode = settings.splitScreenMode,
+            )
+        }
+        val launchHudMode: () -> Unit = {
+            if (CarOverlayHud.canDraw(context)) {
+                CarOverlayHud.show(context, settings)
+                context.openNavigationAppFullscreen(settings.defaultNavigationApp)
+            } else {
+                runCatching {
+                    context.startActivity(
+                        Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:${context.packageName}"),
+                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
+            }
+        }
+        val openMusicApp: () -> Unit = {
+            val pkg = settings.defaultMusicApp.ifBlank { "com.spotify.music" }
+            val launch = context.packageManager.getLaunchIntentForPackage(pkg)
+                ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (launch != null) {
+                runCatching { context.startActivity(launch) }
+            }
+        }
+
+        BoxWithConstraints(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -299,181 +405,226 @@ fun LauncherScreen(
                     }
                 },
         ) {
-            Column(Modifier.fillMaxSize().padding(Dimens.ScreenPadding)) {
-                val shown = { element: DockElement -> element !in settings.hiddenElements }
-                // Top bar: Weather on the left, quick Maps & Home pills (or SpeedScene if enabled) on the right.
-                TopBar(
-                    layoutMode = state.layoutMode,
-                    showWeather = shown(DockElement.WEATHER),
-                    weatherPosition = settings.weatherPosition,
-                    settings = settings,
-                    temperatureUnit = settings.temperatureUnit,
-                    onToggleEdit = viewModel::toggleEditMode,
-                    onAdd = viewModel::openPanel,
-                    onOpenMaps = { context.openNavigationApp("com.google.android.apps.maps", settings.splitScreenMode) },
-                    onGoHome = {
-                        val home = settings.homeAddress.trim()
-                        if (home.isNotEmpty()) {
-                            context.navigateToDestination(home, settings.splitScreenMode)
+            val showLeftRail = maxWidth >= 520.dp
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(Dimens.ScreenPadding),
+                horizontalArrangement = Arrangement.spacedBy(if (showLeftRail) 10.dp else 0.dp),
+            ) {
+                if (showLeftRail) {
+                    CockpitLeftRail(
+                        onHome = {
+                            drawerOpen = false
+                            settingsOpen = false
+                            if (pagerState.currentPage != HOME_PAGE) {
+                                scope.launch { pagerState.animateScrollToPage(HOME_PAGE) }
+                            }
+                        },
+                        onMap = openNavApp,
+                        onMusic = openMusicApp,
+                        onRest = viewModel::enterRestMode,
+                        onSettings = { settingsOpen = true },
+                    )
+                }
+
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    val shown = { element: DockElement -> element !in settings.hiddenElements }
+                    // Top bar: Weather on the left, circular Navigation button + HUD/Home on the right.
+                    TopBar(
+                        layoutMode = state.layoutMode,
+                        showWeather = shown(DockElement.WEATHER),
+                        weatherPosition = settings.weatherPosition,
+                        settings = settings,
+                        temperatureUnit = settings.temperatureUnit,
+                        onToggleEdit = viewModel::toggleEditMode,
+                        onAdd = viewModel::openPanel,
+                        onOpenMaps = openNavApp,
+                        onOpenHud = launchHudMode,
+                        onGoHome = {
+                            val home = settings.homeAddress.trim()
+                            if (home.isNotEmpty()) {
+                                context.navigateToDestination(
+                                    destination = home,
+                                    splitMode = settings.splitScreenMode,
+                                    preferredPackage = settings.defaultNavigationApp,
+                                )
+                            } else {
+                                settingsOpen = true
+                            }
+                        },
+                        onCenterGap = { islandMaxWidth = it },
+                    )
+
+                    if (showLeftRail && state.layoutMode == LayoutMode.NORMAL) {
+                        TripStatsHeaderStrip(
+                            snapshot = tripSnapshot,
+                            onReset = {
+                                tripTracker.reset(System.currentTimeMillis())
+                                tripSnapshot = tripTracker.snapshot(System.currentTimeMillis())
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp),
+                        )
+                    }
+
+                    // Only the middle content slides: with the "page to the right" menu, swiping
+                    // left shifts the cards and brings in the app list; the
+                    // top and bottom bars stay fixed. Without that mode (or while editing) it doesn't slide.
+                    HorizontalPager(
+                        state = pagerState,
+                        userScrollEnabled = swipeMenu && state.layoutMode == LayoutMode.NORMAL,
+                        // Swiping a fifth (not half) is enough to change pages: short
+                        // gestures while driving.
+                        flingBehavior = PagerDefaults.flingBehavior(state = pagerState, snapPositionalThreshold = 0.2f),
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                    ) { page ->
+                        if (page == APPS_PAGE) {
+                            if (swipeMenu) {
+                                AppsPage(
+                                    apps = apps,
+                                    onLaunch = launchFromMenu,
+                                    iconScale = settings.menuIconScale,
+                                    onUninstall = { context.requestUninstall(it.packageName) },
+                                    onBack = { scope.launch { pagerState.animateScrollToPage(HOME_PAGE) } },
+                                )
+                            }
                         } else {
-                            settingsOpen = true
-                        }
-                    },
-                    onCenterGap = { islandMaxWidth = it },
-                )
-                // Only the middle content slides: with the "page to the right" menu, swiping
-                // left shifts the cards and brings in the app list; the
-                // top and bottom bars stay fixed. Without that mode (or while editing) it doesn't slide.
-                HorizontalPager(
-                    state = pagerState,
-                    userScrollEnabled = swipeMenu && state.layoutMode == LayoutMode.NORMAL,
-                    // Swiping a fifth (not half) is enough to change pages: short
-                    // gestures while driving.
-                    flingBehavior = PagerDefaults.flingBehavior(state = pagerState, snapPositionalThreshold = 0.2f),
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                ) { page ->
-                    if (page == APPS_PAGE) {
-                        if (swipeMenu) {
-                            AppsPage(
-                                apps = apps,
-                                onLaunch = launchFromMenu,
-                                iconScale = settings.menuIconScale,
-                                onUninstall = { context.requestUninstall(it.packageName) },
-                                onBack = { scope.launch { pagerState.animateScrollToPage(HOME_PAGE) } },
-                            )
-                        }
-                    } else {
-                        val moduleShape = remember(settings.moduleShape, settings.moduleCornerDp) {
-                            moduleShapeOf(settings.moduleShape, settings.moduleCornerDp)
-                        }
-                        CompositionLocalProvider(
-                            LocalShowAppLabels provides settings.showAppLabels,
-                            LocalModuleShape provides moduleShape,
-                        ) {
-                            WidgetGrid(state = state, widgetHost = widgetHost, viewModel = viewModel)
+                            val moduleShape = remember(settings.moduleShape, settings.moduleCornerDp) {
+                                moduleShapeOf(settings.moduleShape, settings.moduleCornerDp)
+                            }
+                            CompositionLocalProvider(
+                                LocalShowAppLabels provides settings.showAppLabels,
+                                LocalModuleShape provides moduleShape,
+                            ) {
+                                WidgetGrid(state = state, widgetHost = widgetHost, viewModel = viewModel)
+                            }
                         }
                     }
-                }
-                // Adaptive automotive bottom dock: never overlaps in 25%, 50%, or 100% widths.
-                val density = LocalDensity.current
-                val editing = state.layoutMode == LayoutMode.EDIT
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
-                    tonalElevation = 3.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                ) {
-                    BoxWithConstraints(
-                        Modifier
+                    // Adaptive automotive bottom dock: never overlaps in 25%, 50%, or 100% widths.
+                    val density = LocalDensity.current
+                    val editing = state.layoutMode == LayoutMode.EDIT
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                        tonalElevation = 3.dp,
+                        modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                            .padding(top = 8.dp),
                     ) {
-                        val dockW = maxWidth
-                        val isSplitWidth = dockW < 540.dp
-                        val isUltraNarrow = dockW < 300.dp
-                        val compactMic = dockW < 390.dp
-                        val btnSize = when {
-                            dockW < 280.dp -> 44.dp
-                            isSplitWidth -> 48.dp
-                            else -> 52.dp
-                        }
-                        val gap = if (dockW < 280.dp) 4.dp else 8.dp
-
-                        fun capacity(reservedDp: Dp): Int {
-                            if (isSplitWidth) return 0
-                            val freePx = with(density) { (dockW - reservedDp).toPx() }
-                            val slotPx = with(density) { settings.dockIconSize.slotWidth().toPx() }
-                            return (freePx / 2f / slotPx).toInt().coerceAtLeast(0)
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                        BoxWithConstraints(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
                         ) {
+                            val dockW = maxWidth
+                            val isSplitWidth = dockW < 540.dp
+                            val isUltraNarrow = dockW < 300.dp
+                            val compactMic = dockW < 390.dp
+                            val btnSize = when {
+                                dockW < 280.dp -> 44.dp
+                                isSplitWidth -> 48.dp
+                                else -> 52.dp
+                            }
+                            val gap = if (dockW < 280.dp) 4.dp else 8.dp
+
+                            fun capacity(reservedDp: Dp): Int {
+                                if (isSplitWidth) return 0
+                                val freePx = with(density) { (dockW - reservedDp).toPx() }
+                                val slotPx = with(density) { settings.dockIconSize.slotWidth().toPx() }
+                                return (freePx / 2f / slotPx).toInt().coerceAtLeast(0)
+                            }
+
                             Row(
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(gap),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                DockItem(shown(DockElement.CLOCK) && !isUltraNarrow) {
-                                    ClockText(timeFormat = settings.timeFormat)
-                                }
-                                DockItem(shown(DockElement.APPS)) {
-                                    FilledTonalIconButton(
-                                        onClick = openApps,
-                                        modifier = Modifier.size(btnSize),
-                                    ) {
-                                        Icon(
-                                            Icons.Rounded.Apps,
-                                            contentDescription = stringResource(R.string.apps_title),
-                                            modifier = Modifier.size(24.dp),
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(gap),
+                                ) {
+                                    DockItem(shown(DockElement.CLOCK) && !isUltraNarrow) {
+                                        ClockText(timeFormat = settings.timeFormat)
+                                    }
+                                    DockItem(shown(DockElement.APPS)) {
+                                        FilledTonalIconButton(
+                                            onClick = openApps,
+                                            modifier = Modifier.size(btnSize),
+                                        ) {
+                                            Icon(
+                                                Icons.Rounded.Apps,
+                                                contentDescription = stringResource(R.string.apps_title),
+                                                modifier = Modifier.size(24.dp),
+                                            )
+                                        }
+                                    }
+                                    if (!isSplitWidth) {
+                                        DockFavorites(
+                                            apps = settings.dockLeftApps,
+                                            capacity = capacity(380.dp),
+                                            size = settings.dockIconSize,
+                                            editing = editing,
+                                            plusFirst = false,
+                                            onLaunch = viewModel::onLaunchApp,
+                                            onRemove = { viewModel.onDockAppRemove(DockSide.LEFT, it) },
+                                            onAdd = { dockPickerSide = DockSide.LEFT },
                                         )
                                     }
                                 }
-                                if (!isSplitWidth) {
-                                    DockFavorites(
-                                        apps = settings.dockLeftApps,
-                                        capacity = capacity(380.dp),
-                                        size = settings.dockIconSize,
-                                        editing = editing,
-                                        plusFirst = false,
-                                        onLaunch = viewModel::onLaunchApp,
-                                        onRemove = { viewModel.onDockAppRemove(DockSide.LEFT, it) },
-                                        onAdd = { dockPickerSide = DockSide.LEFT },
-                                    )
-                                }
-                            }
 
-                            AnimatedVisibility(
-                                visible = shown(DockElement.ASSISTANT),
-                                enter = fadeIn() + scaleIn(initialScale = 0.9f),
-                                exit = fadeOut() + scaleOut(targetScale = 0.9f),
-                            ) {
-                                VoiceMicButton(
-                                    controller = voiceController,
-                                    voiceState = voiceState,
-                                    compact = compactMic,
-                                )
-                            }
+                                AnimatedVisibility(
+                                    visible = shown(DockElement.ASSISTANT),
+                                    enter = fadeIn() + scaleIn(initialScale = 0.9f),
+                                    exit = fadeOut() + scaleOut(targetScale = 0.9f),
+                                ) {
+                                    VoiceMicButton(
+                                        controller = voiceController,
+                                        voiceState = voiceState,
+                                        compact = compactMic,
+                                    )
+                                }
 
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(gap),
-                            ) {
-                                if (!isSplitWidth) {
-                                    DockFavorites(
-                                        apps = settings.dockRightApps,
-                                        capacity = capacity(380.dp),
-                                        size = settings.dockIconSize,
-                                        editing = editing,
-                                        plusFirst = true,
-                                        onLaunch = viewModel::onLaunchApp,
-                                        onRemove = { viewModel.onDockAppRemove(DockSide.RIGHT, it) },
-                                        onAdd = { dockPickerSide = DockSide.RIGHT },
-                                    )
-                                }
-                                FilledTonalIconButton(
-                                    onClick = viewModel::enterRestMode,
-                                    modifier = Modifier.size(btnSize),
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(gap),
                                 ) {
-                                    Icon(
-                                        Icons.Rounded.Bedtime,
-                                        contentDescription = stringResource(R.string.rest_mode_button),
-                                        modifier = Modifier.size(22.dp),
-                                    )
-                                }
-                                FilledTonalIconButton(
-                                    onClick = { settingsOpen = true },
-                                    modifier = Modifier.size(btnSize),
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.Settings,
-                                        contentDescription = stringResource(R.string.settings_title),
-                                        modifier = Modifier.size(23.dp),
-                                    )
+                                    if (!isSplitWidth) {
+                                        DockFavorites(
+                                            apps = settings.dockRightApps,
+                                            capacity = capacity(380.dp),
+                                            size = settings.dockIconSize,
+                                            editing = editing,
+                                            plusFirst = true,
+                                            onLaunch = viewModel::onLaunchApp,
+                                            onRemove = { viewModel.onDockAppRemove(DockSide.RIGHT, it) },
+                                            onAdd = { dockPickerSide = DockSide.RIGHT },
+                                        )
+                                    }
+                                    if (!showLeftRail) {
+                                        FilledTonalIconButton(
+                                            onClick = viewModel::enterRestMode,
+                                            modifier = Modifier.size(btnSize),
+                                        ) {
+                                            Icon(
+                                                Icons.Rounded.Bedtime,
+                                                contentDescription = stringResource(R.string.rest_mode_button),
+                                                modifier = Modifier.size(22.dp),
+                                            )
+                                        }
+                                        FilledTonalIconButton(
+                                            onClick = { settingsOpen = true },
+                                            modifier = Modifier.size(btnSize),
+                                        ) {
+                                            Icon(
+                                                Icons.Rounded.Settings,
+                                                contentDescription = stringResource(R.string.settings_title),
+                                                modifier = Modifier.size(23.dp),
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -584,6 +735,21 @@ fun LauncherScreen(
     }
 
     AnimatedVisibility(
+        visible = welcomeOrbVisible && !restModeActive && !settingsOpen,
+        enter = fadeIn(tween(300)) + scaleIn(initialScale = 0.94f),
+        exit = fadeOut(tween(220)) + scaleOut(targetScale = 0.96f),
+    ) {
+        WelcomeAssistantOrb(
+            voiceController = voiceController,
+            voiceState = voiceState,
+            onDismiss = {
+                markActivity()
+                welcomeOrbVisible = false
+            },
+        )
+    }
+
+    AnimatedVisibility(
         visible = restModeActive,
         enter = fadeIn(tween(350)),
         exit = fadeOut(tween(250)),
@@ -615,6 +781,7 @@ private fun TopBar(
     onToggleEdit: () -> Unit,
     onAdd: () -> Unit,
     onOpenMaps: () -> Unit,
+    onOpenHud: () -> Unit,
     onGoHome: () -> Unit,
     onCenterGap: (Dp) -> Unit,
 ) {
@@ -653,45 +820,29 @@ private fun TopBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(if (narrowBar) 6.dp else 8.dp),
                 ) {
-                    if (narrowBar) {
-                        FilledTonalIconButton(
-                            onClick = onOpenMaps,
-                            modifier = Modifier.size(44.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Navigation,
-                                contentDescription = stringResource(R.string.nav_quick_maps),
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                        FilledTonalIconButton(
-                            onClick = onGoHome,
-                            modifier = Modifier.size(44.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Home,
-                                contentDescription = stringResource(R.string.nav_quick_home),
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                    } else {
+                    if (settings.hudOverlayEnabled || !narrowBar) {
                         FilledTonalButton(
-                            onClick = onOpenMaps,
+                            onClick = onOpenHud,
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.heightIn(min = 44.dp),
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Navigation,
-                                contentDescription = null,
+                                imageVector = Icons.Rounded.Layers,
+                                contentDescription = stringResource(R.string.hud_overlay_open_desc),
                                 modifier = Modifier.size(18.dp),
                             )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.nav_quick_maps),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                            if (!narrowBar) {
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.hud_overlay_button),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                )
+                            }
                         }
+                    }
+                    if (!narrowBar) {
                         FilledTonalButton(
                             onClick = onGoHome,
                             shape = RoundedCornerShape(16.dp),
@@ -707,6 +858,35 @@ private fun TopBar(
                                 text = stringResource(R.string.nav_quick_home),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                            )
+                        }
+                    } else {
+                        FilledTonalIconButton(
+                            onClick = onGoHome,
+                            modifier = Modifier.size(44.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Home,
+                                contentDescription = stringResource(R.string.nav_quick_home),
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                    // Default circular navigation button top-right
+                    Surface(
+                        onClick = onOpenMaps,
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                        modifier = Modifier.size(44.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.Navigation,
+                                contentDescription = stringResource(R.string.nav_circle_desc),
+                                modifier = Modifier.size(20.dp),
                             )
                         }
                     }
@@ -953,4 +1133,201 @@ private fun particleHash(i: Int, seed: Int): Float {
     var x = i * 374761393 + seed * 668265263
     x = (x xor (x ushr 13)) * 1274126177
     return ((x xor (x ushr 16)) and 0x7FFFFFFF) / 2147483647f
+}
+
+/** Wakes up the preferred music app in background using a media play key broadcast. */
+private fun wakeMusicApp(context: android.content.Context, packageName: String) {
+    if (MediaSessionSource.nowPlaying.value?.isPlaying == true) return
+    val button = Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(packageName)
+    val receivers = context.packageManager.queryBroadcastReceivers(button, 0)
+    if (receivers.isNotEmpty()) {
+        for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+            runCatching {
+                context.sendBroadcast(
+                    Intent(button).putExtra(
+                        Intent.EXTRA_KEY_EVENT,
+                        KeyEvent(action, KeyEvent.KEYCODE_MEDIA_PLAY),
+                    ),
+                )
+            }
+        }
+    } else {
+        MediaSessionSource.play(context)
+    }
+}
+
+/** Matte DriveDeck-style vertical navigation rail shown on wide landscape screens. */
+@Composable
+private fun CockpitLeftRail(
+    onHome: () -> Unit,
+    onMap: () -> Unit,
+    onMusic: () -> Unit,
+    onRest: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        modifier = Modifier
+            .width(72.dp)
+            .fillMaxHeight(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(vertical = 12.dp, horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RailNavButton(Icons.Rounded.Home, stringResource(R.string.rail_home), selected = true, onClick = onHome)
+                RailNavButton(Icons.Rounded.Map, stringResource(R.string.rail_map), onClick = onMap)
+                RailNavButton(Icons.Rounded.MusicNote, stringResource(R.string.rail_music), onClick = onMusic)
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RailNavButton(Icons.Rounded.Bedtime, stringResource(R.string.rail_rest), onClick = onRest)
+                RailNavButton(Icons.Rounded.Settings, stringResource(R.string.rail_settings), onClick = onSettings)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RailNavButton(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val bg = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+    val fg = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = bg,
+        contentColor = fg,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 6.dp, horizontal = 2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Icon(icon, contentDescription = label, modifier = Modifier.size(22.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Compact live trip telemetry strip paired with the matte car illustration. */
+@Composable
+private fun TripStatsHeaderStrip(
+    snapshot: org.opencarproject.launcher.core.pure.TripSnapshot,
+    onReset: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        modifier = modifier.clickable(onClick = onReset),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 62.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.smartdrive_car_matte),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(width = 88.dp, height = 46.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                )
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = snapshot.currentKmh.toInt().toString(),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = stringResource(R.string.trip_speed_unit),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                        maxLines = 1,
+                    )
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                TripStatMetric(
+                    label = stringResource(R.string.trip_distance),
+                    value = String.format(Locale.ROOT, "%.1f km", snapshot.distanceKm),
+                )
+                TripStatMetric(
+                    label = stringResource(R.string.trip_time),
+                    value = TripStatsTracker.formatElapsed(snapshot.elapsedMs),
+                )
+                TripStatMetric(
+                    label = stringResource(R.string.trip_avg),
+                    value = String.format(Locale.ROOT, "%.0f", snapshot.averageKmh),
+                )
+                TripStatMetric(
+                    label = stringResource(R.string.trip_max),
+                    value = String.format(Locale.ROOT, "%.0f", snapshot.maxKmh),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TripStatMetric(label: String, value: String) {
+    Column(horizontalAlignment = Alignment.End) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
+    }
 }

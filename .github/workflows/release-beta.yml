@@ -1,0 +1,61 @@
+name: Beta Pre-Release APK
+
+on:
+  push:
+    branches: [feature/cockpit-v2]
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: release-beta-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release-beta:
+    name: Build and publish Beta SmartDrive.apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - name: Build Beta APK
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          export VERSION_CODE=$((2000 + GITHUB_RUN_NUMBER))
+          export VERSION_NAME="2.0.0-beta.${GITHUB_RUN_NUMBER}"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            export RELEASE_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+            ./gradlew --no-daemon assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk SmartDrive-Beta.apk
+          else
+            ./gradlew --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk SmartDrive-Beta.apk
+          fi
+
+      - name: Publish GitHub Pre-Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v2.0.0-beta.${{ github.run_number }}
+        run: |
+          if [ -s docs/RELEASE_NOTES.md ]; then
+            NOTES_FILE="docs/RELEASE_NOTES.md"
+          else
+            NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+            printf "### Versión de prueba Smart Drive %s\n\n- Rediseño mate de cabina V2, HUD flotante sobre Maps/Waze, orbe de bienvenida por voz, apps por defecto y nuevos comandos de voz.\n" "$TAG" > "$NOTES_FILE"
+          fi
+          gh release create "$TAG" SmartDrive-Beta.apk \
+            --title "Smart Drive $TAG (Prueba)" \
+            --notes-file "$NOTES_FILE" \
+            --prerelease

@@ -244,6 +244,8 @@ fun PlacedItemCard(
                     val settings by viewModel.settings.collectAsStateWithLifecycle()
                     NavigationCard(
                         homeAddress = settings.homeAddress,
+                        preferredPackage = settings.defaultNavigationApp,
+                        splitMode = settings.splitScreenMode,
                         onConfigureHome = viewModel::requestOpenSettings,
                     )
                 }

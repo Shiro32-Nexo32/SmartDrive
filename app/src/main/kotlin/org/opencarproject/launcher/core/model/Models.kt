@@ -175,6 +175,18 @@ data class LauncherSettings(
     val notificationMutedApps: Set<String> = emptySet(),
     /** Split-screen launch strategy for Google Maps (AUTO detects Xiaomi/HyperOS automatically). */
     val splitScreenMode: SplitScreenMode = SplitScreenMode.AUTO,
+    /** Preferred navigation app package (empty = auto Google Maps / Waze). */
+    val defaultNavigationApp: String = "",
+    /** Preferred music app package used for auto-start and quick launch. */
+    val defaultMusicApp: String = "com.spotify.music",
+    /** Automatically opens/resumes the default music app when Smart Drive starts. */
+    val autoOpenMusicApp: Boolean = false,
+    /** Shows the soft light-blue greeting orb ("¿Qué tenemos pensado hoy?") on launch. */
+    val voiceGreetingOnStart: Boolean = true,
+    /** Enables launching the matte transparent HUD overlay on top of Maps / Waze. */
+    val hudOverlayEnabled: Boolean = false,
+    /** Uses the matte dark slate DriveDeck-inspired palette across Smart Drive. */
+    val matteTheme: Boolean = true,
     /** Text-to-speech playback rate multiplier (1.0 = normal speed). */
     val ttsSpeechRate: Float = 1.0f,
     /** Automatically activates Rest Mode after inactivity when not actively navigating. */

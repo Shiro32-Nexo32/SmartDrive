@@ -476,4 +476,20 @@
     <string name="settings_xiaomi_accessibility_btn">Enable Smart Drive Accessibility</string>
     <string name="settings_xiaomi_accessibility_ok">Xiaomi split-screen accessibility active</string>
     <string name="accessibility_split_service_desc">Triggers Android split-screen automatically when Smart Drive opens Google Maps (never reads screen content).</string>
+
+    <!-- Smart Drive: Beta channel & rollback -->
+    <string name="settings_updates_badge_beta">BETA</string>
+    <string name="settings_updates_badge_stable">STABLE</string>
+    <string name="settings_updates_try_beta">Update to test mode</string>
+    <string name="settings_updates_try_beta_desc">Try upcoming features before they go official. You can revert to stable anytime.</string>
+    <string name="settings_updates_beta_available">Test version %1$s is available</string>
+    <string name="settings_updates_beta_none">No new test version is available</string>
+    <string name="settings_updates_beta_install">Install test version</string>
+    <string name="settings_updates_beta_already">You already have the latest test version (%1$s)</string>
+    <string name="settings_updates_rollback">Return to previous version</string>
+    <string name="settings_updates_rollback_title">Return to stable version %1$s</string>
+    <string name="settings_updates_rollback_msg">Android does not allow downgrading directly over a Beta build. Download stable %1$s first, uninstall the Beta in app settings, then install the downloaded APK.</string>
+    <string name="settings_updates_rollback_download">Download stable</string>
+    <string name="settings_updates_rollback_open_settings">App settings</string>
+    <string name="settings_updates_rollback_unavailable">Could not find the previous stable version</string>
 </resources>

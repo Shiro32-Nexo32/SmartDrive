@@ -453,4 +453,20 @@
     <string name="settings_xiaomi_accessibility_btn">Activar accesibilidad Smart Drive</string>
     <string name="settings_xiaomi_accessibility_ok">Accesibilidad Xiaomi para dividir pantalla activa</string>
     <string name="accessibility_split_service_desc">Activa la pantalla dividida del sistema automáticamente al abrir Google Maps desde Smart Drive (no lee el contenido de la pantalla).</string>
+
+    <!-- Smart Drive: Modo de prueba (Beta) y volver a estable -->
+    <string name="settings_updates_badge_beta">PRUEBA (BETA)</string>
+    <string name="settings_updates_badge_stable">ESTABLE</string>
+    <string name="settings_updates_try_beta">Actualizar a modo de prueba</string>
+    <string name="settings_updates_try_beta_desc">Prueba las novedades antes de que sean oficiales. Siempre podrás volver a la versión estable.</string>
+    <string name="settings_updates_beta_available">Versión de prueba %1$s disponible</string>
+    <string name="settings_updates_beta_none">No hay ninguna versión de prueba nueva disponible</string>
+    <string name="settings_updates_beta_install">Instalar modo de prueba</string>
+    <string name="settings_updates_beta_already">Ya tienes instalada la última versión de prueba (%1$s)</string>
+    <string name="settings_updates_rollback">Volver a la versión anterior</string>
+    <string name="settings_updates_rollback_title">Volver a la versión estable %1$s</string>
+    <string name="settings_updates_rollback_msg">Android no permite bajar de versión directamente encima de una Beta. Primero descarga la estable %1$s, desinstala Smart Drive (Beta) desde los ajustes de la app e instala el APK descargado.</string>
+    <string name="settings_updates_rollback_download">Descargar estable</string>
+    <string name="settings_updates_rollback_open_settings">Ajustes de la app</string>
+    <string name="settings_updates_rollback_unavailable">No se pudo encontrar la versión estable anterior</string>
 </resources>

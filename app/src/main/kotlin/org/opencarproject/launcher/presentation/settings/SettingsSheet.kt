@@ -497,6 +497,15 @@ private fun SmartDriveCategoryPane(
         onChange = onChange,
     )
 
+    if (!LocalInspectionMode.current) {
+        SettingsCard(
+            title = stringResource(R.string.settings_updates),
+            subtitle = stringResource(R.string.settings_updates_try_beta_desc),
+        ) {
+            UpdateSettings(settings, onChange)
+        }
+    }
+
     WhatsAppAndVoiceQuickCard(
         settings = settings,
         onChange = onChange,
@@ -1287,9 +1296,7 @@ private fun PanelAndDockCategoryPane(
                         settings.showAppLabels,
                     ) { v -> onChange { it.copy(showAppLabels = v) } }
 
-                    if (!LocalInspectionMode.current) {
-                        UpdateSettings(settings, onChange)
-                    }
+                    // Updates live prominently in the Smart Drive category.
                 }
             }
         }
@@ -1626,30 +1633,106 @@ private fun UpdateSettings(settings: LauncherSettings, onChange: ((LauncherSetti
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val installed = remember { UpdateSource.currentVersion(context) }
+    val isBeta = remember(installed) { UpdateSource.isBetaInstalled(context) }
     var release by remember { mutableStateOf<AppRelease?>(null) }
+    var rollbackTarget by remember { mutableStateOf<AppRelease?>(null) }
+    var showRollbackDialog by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<Int?>(null) }
+    var statusArg by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var canNotify by remember { mutableStateOf(UpdateNotifier.canNotify(context)) }
     val notifyPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { canNotify = it }
+
+    if (showRollbackDialog) {
+        val target = rollbackTarget
+        if (target != null) {
+            AlertDialog(
+                onDismissRequest = { showRollbackDialog = false },
+                title = { Text(stringResource(R.string.settings_updates_rollback_title, target.version)) },
+                text = { Text(stringResource(R.string.settings_updates_rollback_msg, target.version)) },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(target.apkUrl))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            }
+                        },
+                    ) {
+                        Text(stringResource(R.string.settings_updates_rollback_download))
+                    }
+                },
+                dismissButton = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(
+                            onClick = {
+                                showRollbackDialog = false
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(
+                                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            Uri.parse("package:${context.packageName}"),
+                                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.settings_updates_rollback_open_settings))
+                        }
+                        TextButton(onClick = { showRollbackDialog = false }) {
+                            Text(stringResource(R.string.close))
+                        }
+                    }
+                },
+            )
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(stringResource(R.string.settings_updates), style = MaterialTheme.typography.titleMedium)
-        Column {
-            Text(stringResource(R.string.settings_updates_version, installed), style = MaterialTheme.typography.bodyLarge)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(stringResource(R.string.settings_updates_version, installed), style = MaterialTheme.typography.bodyLarge)
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (isBeta) Color(0xFF38BDF8).copy(alpha = 0.18f) else MaterialTheme.colorScheme.primaryContainer,
+                ) {
+                    Text(
+                        text = stringResource(if (isBeta) R.string.settings_updates_badge_beta else R.string.settings_updates_badge_stable),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isBeta) Color(0xFF7CD4F0) else MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
             Text(
                 stringResource(R.string.settings_updates_keep),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+
+        // Row 1: Stable check & Beta test mode button
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             FilledTonalButton(
                 enabled = !busy,
                 onClick = {
                     busy = true
                     status = R.string.settings_updates_checking
+                    statusArg = ""
                     scope.launch {
                         val latest = UpdateSource.latest()
                         release = latest?.takeIf { AppVersion.isNewer(it.version, installed) }
+                        statusArg = release?.version.orEmpty()
                         status = when {
                             latest == null -> R.string.settings_updates_error
                             release != null -> R.string.settings_updates_available
@@ -1660,22 +1743,91 @@ private fun UpdateSettings(settings: LauncherSettings, onChange: ((LauncherSetti
                 },
                 modifier = Modifier.height(48.dp),
             ) { Text(stringResource(R.string.settings_updates_check)) }
-            release?.let { r ->
-                Button(
+
+            FilledTonalButton(
+                enabled = !busy,
+                onClick = {
+                    busy = true
+                    status = R.string.settings_updates_checking
+                    statusArg = ""
+                    scope.launch {
+                        val beta = UpdateSource.latestBeta()
+                        when {
+                            beta == null -> {
+                                release = null
+                                status = R.string.settings_updates_beta_none
+                            }
+                            beta.version == installed -> {
+                                release = null
+                                statusArg = beta.version
+                                status = R.string.settings_updates_beta_already
+                            }
+                            else -> {
+                                release = beta
+                                statusArg = beta.version
+                                status = R.string.settings_updates_beta_available
+                            }
+                        }
+                        busy = false
+                    }
+                },
+                modifier = Modifier.height(48.dp),
+            ) { Text(stringResource(R.string.settings_updates_try_beta)) }
+
+            if (isBeta) {
+                FilledTonalButton(
                     enabled = !busy,
                     onClick = {
                         busy = true
-                        status = R.string.settings_updates_downloading
+                        status = R.string.settings_updates_checking
+                        statusArg = ""
                         scope.launch {
-                            if (!UpdateSource.install(context, r)) status = R.string.settings_updates_error
+                            val stable = UpdateSource.latest()
+                            if (stable == null) {
+                                status = R.string.settings_updates_rollback_unavailable
+                            } else if (AppVersion.isNewer(stable.version, installed)) {
+                                // Promoted to official newer version: install in-place
+                                release = stable
+                                statusArg = stable.version
+                                status = R.string.settings_updates_available
+                            } else {
+                                rollbackTarget = stable
+                                showRollbackDialog = true
+                                status = null
+                            }
                             busy = false
                         }
                     },
                     modifier = Modifier.height(48.dp),
-                ) { Text(stringResource(R.string.settings_updates_install)) }
+                ) { Text(stringResource(R.string.settings_updates_rollback)) }
             }
         }
-        status?.let { Text(stringResource(it, release?.version.orEmpty()), style = MaterialTheme.typography.bodyMedium) }
+
+        // Install button for whichever release (stable or beta) is ready
+        release?.let { r ->
+            Button(
+                enabled = !busy,
+                onClick = {
+                    busy = true
+                    status = R.string.settings_updates_downloading
+                    scope.launch {
+                        if (!UpdateSource.install(context, r)) status = R.string.settings_updates_error
+                        busy = false
+                    }
+                },
+                modifier = Modifier.height(48.dp),
+            ) {
+                Text(
+                    stringResource(
+                        if (r.isPrerelease) R.string.settings_updates_beta_install else R.string.settings_updates_install,
+                    ),
+                )
+            }
+        }
+
+        status?.let {
+            Text(stringResource(it, statusArg), style = MaterialTheme.typography.bodyMedium)
+        }
         SwitchRow(
             stringResource(R.string.settings_updates_notify),
             stringResource(R.string.settings_updates_notify_desc),

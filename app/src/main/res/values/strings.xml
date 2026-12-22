@@ -490,6 +490,7 @@
     <string name="hud_overlay_open_desc">Open navigation with Smart Drive floating HUD</string>
     <string name="hud_overlay_return">Smart Drive</string>
     <string name="hud_overlay_close">Close HUD</string>
+    <string name="hud_collapse">Hide</string>
     <string name="hud_overlay_permission">Grant overlay permission</string>
     <string name="nav_circle_desc">Open navigation app</string>
     <string name="settings_card_default_apps_title">Default apps</string>

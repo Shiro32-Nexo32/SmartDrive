@@ -70,6 +70,7 @@ import org.opencarproject.launcher.data.source.SettingsDataSource
 import org.opencarproject.launcher.presentation.common.AudioBars
 import org.opencarproject.launcher.presentation.common.OverlayOwner
 import org.opencarproject.launcher.presentation.common.localized
+import org.opencarproject.launcher.presentation.overlay.CarOverlayHud
 import kotlin.math.roundToInt
 
 /** A pause keeps the island this long, so it can be resumed from it before it goes away. */
@@ -118,11 +119,13 @@ object FloatingIsland {
                 val playing = MediaSessionSource.nowPlaying
                     .map { t -> t?.packageName?.takeIf { t.isPlaying && t.title.isNotBlank() } }
                     .distinctUntilChanged()
-                combine(launcherVisible, playing) { home, music -> home to music }
+                combine(launcherVisible, CarOverlayHud.active, playing) { home, hud, music ->
+                    Triple(home || hud, music, null as String?)
+                }
                     // Only watch the app in front while the island could show: the player has its own controls.
-                    .flatMapLatest { (home, music) ->
-                        if (home || music == null) flowOf(Triple(home, music, null))
-                        else ForegroundSource.packages(app).map { Triple(home, music, it) }
+                    .flatMapLatest { (hidden, music, _) ->
+                        if (hidden || music == null) flowOf(Triple(hidden, music, null))
+                        else ForegroundSource.packages(app).map { Triple(hidden, music, it) }
                     }
                     .collectLatest { (home, music, front) ->
                         when {

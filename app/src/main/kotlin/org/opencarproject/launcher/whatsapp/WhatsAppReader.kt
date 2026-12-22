@@ -9,6 +9,7 @@ import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.pure.NotificationSpeechParser
 import org.opencarproject.launcher.core.pure.RawAppNotification
 import org.opencarproject.launcher.core.util.appLabel
+import org.opencarproject.launcher.presentation.overlay.CarOverlayHud
 import org.opencarproject.launcher.presentation.widget.FloatingIsland
 
 /**
@@ -97,7 +98,7 @@ object WhatsAppReader {
         }
         if (isDuplicate) return
 
-        if (!autoReadEnabled || !FloatingIsland.launcherVisible.value) return
+        if (!autoReadEnabled || (!FloatingIsland.launcherVisible.value && !CarOverlayHud.active.value)) return
 
         AudioCoordinator.speak(context, parsed.utterance)
     }

@@ -467,6 +467,7 @@
     <string name="hud_overlay_open_desc">Abrir navegación con el HUD flotante de Smart Drive</string>
     <string name="hud_overlay_return">Smart Drive</string>
     <string name="hud_overlay_close">Cerrar HUD</string>
+    <string name="hud_collapse">Ocultar</string>
     <string name="hud_overlay_permission">Permitir mostrar sobre otras apps</string>
     <string name="nav_circle_desc">Abrir app de navegación</string>
     <string name="settings_card_default_apps_title">Aplicaciones por defecto</string>

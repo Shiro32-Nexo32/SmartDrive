@@ -370,9 +370,16 @@ fun LauncherScreen(
         }
         val launchHudMode: () -> Unit = {
             if (CarOverlayHud.canDraw(context)) {
-                CarOverlayHud.show(context, settings)
-                context.openNavigationAppFullscreen(settings.defaultNavigationApp)
+                val ok = CarOverlayHud.show(context, settings)
+                if (ok) {
+                    context.openNavigationAppFullscreen(settings.defaultNavigationApp)
+                }
             } else {
+                android.widget.Toast.makeText(
+                    context,
+                    context.getString(R.string.hud_overlay_permission),
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
                 runCatching {
                     context.startActivity(
                         Intent(
@@ -422,6 +429,7 @@ fun LauncherScreen(
                             }
                         },
                         onMap = openNavApp,
+                        onHud = launchHudMode,
                         onMusic = openMusicApp,
                         onRest = viewModel::enterRestMode,
                         onSettings = { settingsOpen = true },
@@ -558,6 +566,23 @@ fun LauncherScreen(
                                                 Icons.Rounded.Apps,
                                                 contentDescription = stringResource(R.string.apps_title),
                                                 modifier = Modifier.size(24.dp),
+                                            )
+                                        }
+                                    }
+                                    // Always-visible 3-zone CarPlay HUD launcher button (even with SpeedScene active)
+                                    Surface(
+                                        onClick = launchHudMode,
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.primary,
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
+                                        modifier = Modifier.size(btnSize),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                Icons.Rounded.Layers,
+                                                contentDescription = stringResource(R.string.hud_overlay_open_desc),
+                                                modifier = Modifier.size(22.dp),
                                             )
                                         }
                                     }
@@ -820,26 +845,24 @@ private fun TopBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(if (narrowBar) 6.dp else 8.dp),
                 ) {
-                    if (settings.hudOverlayEnabled || !narrowBar) {
-                        FilledTonalButton(
-                            onClick = onOpenHud,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.heightIn(min = 44.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Layers,
-                                contentDescription = stringResource(R.string.hud_overlay_open_desc),
-                                modifier = Modifier.size(18.dp),
+                    FilledTonalButton(
+                        onClick = onOpenHud,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.heightIn(min = 44.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Layers,
+                            contentDescription = stringResource(R.string.hud_overlay_open_desc),
+                            modifier = Modifier.size(18.dp),
+                        )
+                        if (!narrowBar) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.hud_overlay_button),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
                             )
-                            if (!narrowBar) {
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(R.string.hud_overlay_button),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                )
-                            }
                         }
                     }
                     if (!narrowBar) {
@@ -1161,6 +1184,7 @@ private fun wakeMusicApp(context: android.content.Context, packageName: String) 
 private fun CockpitLeftRail(
     onHome: () -> Unit,
     onMap: () -> Unit,
+    onHud: () -> Unit,
     onMusic: () -> Unit,
     onRest: () -> Unit,
     onSettings: () -> Unit,
@@ -1186,6 +1210,7 @@ private fun CockpitLeftRail(
             ) {
                 RailNavButton(Icons.Rounded.Home, stringResource(R.string.rail_home), selected = true, onClick = onHome)
                 RailNavButton(Icons.Rounded.Map, stringResource(R.string.rail_map), onClick = onMap)
+                RailNavButton(Icons.Rounded.Layers, stringResource(R.string.hud_overlay_button), onClick = onHud)
                 RailNavButton(Icons.Rounded.MusicNote, stringResource(R.string.rail_music), onClick = onMusic)
             }
             Column(

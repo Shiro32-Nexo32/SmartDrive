@@ -1,14 +1,19 @@
 package org.opencarproject.launcher.presentation.overlay
 
 import android.annotation.SuppressLint
+import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import android.service.notification.StatusBarNotification
+import android.util.Log
 import android.view.Gravity
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -134,6 +139,7 @@ object CarOverlayHud {
 
     const val EXTRA_START_VOICE = "smartdrive_start_voice"
 
+    private const val TAG = "SmartDrive.HUD"
     private const val LEFT_RAIL_WIDTH_DP = 62
     private const val RIGHT_PANEL_WIDTH_DP = 232
     private const val NOTIFICATION_SHOW_MS = 3_500L
@@ -147,6 +153,7 @@ object CarOverlayHud {
 
     private var scope: CoroutineScope? = null
     private var notifDismissJob: Job? = null
+    private var configListener: ComponentCallbacks? = null
 
     private var leftView: ComposeView? = null
     private var leftOwner: OverlayOwner? = null
@@ -182,6 +189,17 @@ object CarOverlayHud {
         attachRightPanel(app, localized, wm)
 
         _active.value = true
+        val callbacks = object : ComponentCallbacks {
+            override fun onConfigurationChanged(newConfig: Configuration) {
+                val nowPortrait = newConfig.orientation == Configuration.ORIENTATION_PORTRAIT
+                toggleRightCollapsed(app, wm, nowPortrait)
+            }
+            @Deprecated("Deprecated in Java")
+            override fun onLowMemory() = Unit
+        }
+        configListener = callbacks
+        app.registerComponentCallbacks(callbacks)
+
         scope = MainScope().apply {
             launch {
                 LauncherNotificationListener.posted.collectLatest { sbn ->
@@ -195,6 +213,9 @@ object CarOverlayHud {
     fun hide(context: Context) {
         val app = context.applicationContext
         val wm = app.getSystemService(WindowManager::class.java)
+
+        configListener?.let { runCatching { app.unregisterComponentCallbacks(it) } }
+        configListener = null
 
         notifDismissJob?.cancel()
         notifDismissJob = null
@@ -237,6 +258,9 @@ object CarOverlayHud {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
         }
 
         val owner = OverlayOwner()
@@ -260,7 +284,15 @@ object CarOverlayHud {
                 }
             }
         }
-        if (runCatching { wm.addView(view, p) }.isFailure) {
+        val result = runCatching { wm.addView(view, p) }
+        if (result.isFailure) {
+            val err = result.exceptionOrNull()
+            Log.e(TAG, "Failed to attach left HUD rail", err)
+            Toast.makeText(
+                app,
+                "HUD error: ${err?.javaClass?.simpleName}: ${err?.message.orEmpty()}",
+                Toast.LENGTH_LONG,
+            ).show()
             owner.destroy()
             return false
         }
@@ -285,6 +317,9 @@ object CarOverlayHud {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = if (collapsed) Gravity.CENTER_VERTICAL or Gravity.END else Gravity.TOP or Gravity.END
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
         }
         rightParams = p
 
@@ -329,7 +364,15 @@ object CarOverlayHud {
                 }
             }
         }
-        if (runCatching { wm.addView(view, p) }.isFailure) {
+        val result = runCatching { wm.addView(view, p) }
+        if (result.isFailure) {
+            val err = result.exceptionOrNull()
+            Log.e(TAG, "Failed to attach right HUD panel", err)
+            Toast.makeText(
+                app,
+                "HUD panel error: ${err?.javaClass?.simpleName}: ${err?.message.orEmpty()}",
+                Toast.LENGTH_LONG,
+            ).show()
             owner.destroy()
             rightParams = null
             return
@@ -369,6 +412,9 @@ object CarOverlayHud {
         )
         topNotif.value = item
         attachNotifWindowIfNeeded(app, localized, wm)
+
+        configListener?.let { runCatching { app.unregisterComponentCallbacks(it) } }
+        configListener = null
 
         notifDismissJob?.cancel()
         notifDismissJob = scope?.launch(Dispatchers.Main) {
